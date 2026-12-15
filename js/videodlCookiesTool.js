@@ -59,7 +59,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   const desc = document.createElement("p");
   desc.className = "tool-form-desc";
   desc.textContent =
-    "Pushes YouTube cookies from this Chrome profile to VideoDL. Stay signed in on youtube.com. Point it at a loopback server (http://127.0.0.1) or your own https:// VideoDL host.";
+    "Pushes YouTube cookies from this Chrome profile to VideoDL. Stay signed in on youtube.com. Defaults to the hosted VideoDL; a loopback server (http://127.0.0.1) also works.";
 
   const statusCard = document.createElement("div");
   statusCard.className = "videodl-cookies-status-card";
@@ -141,7 +141,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   apiInput.spellcheck = false;
   apiInput.placeholder = DEFAULT_API_URL;
   const apiDescription = createCossFieldDescription({
-    text: "http:// is loopback only (127.0.0.1 or localhost); use https:// for other hosts. Hosted VideoDL lives under /api (e.g. https://videodl.example.com/api).",
+    text: "Defaults to the hosted VideoDL. Plain http:// is loopback-only (127.0.0.1 or localhost); other hosts use https:// and are served under /api.",
     id: "videodl-cookie-api-url-help",
   });
   apiInput.setAttribute("aria-describedby", apiDescription.id);
