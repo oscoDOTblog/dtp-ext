@@ -71,7 +71,9 @@ export function assertVideodlApiUrl(url) {
   if (parsed.username || parsed.password) {
     throw new Error("VideoDL API URL must not include credentials.");
   }
-  return parsed.origin;
+  // Keep a path prefix — hosted VideoDL is served under /api (the gateway
+  // sends everything else to the web UI).
+  return parsed.origin + parsed.pathname.replace(/\/+$/, "");
 }
 
 export function cookieToNetscapeLine(cookie) {

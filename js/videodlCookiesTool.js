@@ -141,7 +141,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   apiInput.spellcheck = false;
   apiInput.placeholder = DEFAULT_API_URL;
   const apiDescription = createCossFieldDescription({
-    text: "http:// is loopback only (127.0.0.1 or localhost); use https:// for other hosts.",
+    text: "http:// is loopback only (127.0.0.1 or localhost); use https:// for other hosts. Hosted VideoDL lives under /api (e.g. https://videodl.example.com/api).",
     id: "videodl-cookie-api-url-help",
   });
   apiInput.setAttribute("aria-describedby", apiDescription.id);
