@@ -5,10 +5,12 @@
   let catalog = window.DtpTwitchVideoCatalog || [];
   let overlay;
   let picker;
+  let closeBtn;
   let index = 0;
   let active = false;
   let forced = null; // seconds while a preview break forced from the popup is up
-  let shown = null; // { video, seconds } while an overlay is up, for remounts
+  let shown = null; // { video, seconds, endsAt } while an overlay is up, for remounts
+  let dismissed = false; // the user quit this break; don't re-show until it ends
 
   // chrome.storage is unavailable in the MAIN world. Listen for the catalog
   // that the ISOLATED bridge posts on load.
@@ -35,6 +37,7 @@
     if (event.origin !== window.location.origin) return;
     if (event.data.force === true) {
       const seconds = Math.min(300, Math.max(30, Math.round(Number(event.data.seconds) || 90)));
+      dismissed = false;
       forced = seconds;
       if (active || !catalog.length) return;
       const video = pick(catalog, seconds);
@@ -84,8 +87,10 @@
       textContent: [
         ".dtp-ad-break-video{position:absolute;inset:0;z-index:2147483646;background:#000;overflow:hidden}",
         ".dtp-ad-break-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
-        ".dtp-ad-break-caption{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#efeff1;text-align:center;font:12px/1.5 system-ui;background:rgba(0,0,0,.7);padding:8px 12px;border-radius:8px}",
+        ".dtp-ad-break-caption{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#efeff1;text-align:center;font:12px/1.5 system-ui;background:rgba(0,0,0,.7);padding:8px 12px;border-radius:8px}",
         ".dtp-ad-break-caption a{color:#bf94ff}",
+        ".dtp-ad-break-close{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.7);color:#efeff1;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;font:12px/1.4 system-ui;cursor:pointer}",
+        ".dtp-ad-break-close:hover{background:rgba(255,255,255,.15)}",
       ].join(""),
     }));
   }
@@ -103,6 +108,13 @@
     picker.hidden = true;
     picker.setAttribute("data-dtp-ad-break-ready", "true");
     picker.allow = "autoplay; encrypted-media";
+    closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "dtp-ad-break-close";
+    closeBtn.textContent = "✕ Stop";
+    closeBtn.setAttribute("aria-label", "Stop the ad-break video");
+    closeBtn.addEventListener("click", userQuit);
+    overlay.appendChild(closeBtn);
     overlay.appendChild(picker);
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
@@ -112,22 +124,54 @@
     return true;
   }
 
+  function userQuit() {
+    // The user dismissed this break: keep it hidden even while vaft keeps
+    // reporting ads, until the stream actually resumes (or a new preview).
+    dismissed = true;
+    forced = null;
+    if (active) hideOverlay();
+  }
+
+  function updateCountdown() {
+    if (!shown || !overlay?.isConnected) return;
+    const left = Math.max(0, Math.ceil((shown.endsAt - Date.now()) / 1000));
+    const el = overlay.querySelector(".dtp-ad-break-count");
+    if (left === 0) {
+      if (forced != null) {
+        forced = null;
+        hideOverlay();
+      } else if (el?.parentElement) {
+        el.parentElement.textContent = "Waiting for the stream to resume…";
+      }
+      return;
+    }
+    if (el) el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  }
+
   function showOverlay(video, seconds) {
     const caption = document.createElement("div");
     caption.className = "dtp-ad-break-caption";
+    const timer = document.createElement("div");
+    timer.className = "dtp-ad-break-timer";
+    timer.replaceChildren(
+      `Starting at ${Math.floor(video.start / 60)}:${String(video.start % 60).padStart(2, "0")} — `,
+      Object.assign(document.createElement("span"), { className: "dtp-ad-break-count" }),
+      " left",
+    );
     caption.replaceChildren(
       "Playing a random video from your saved catalog until the stream resumes.",
       Object.assign(document.createElement("a"), { href: `https://www.youtube.com/watch?v=${video.id}&t=${video.start}s`, target: "_blank", rel: "noopener", textContent: "Open on YouTube" }),
-      Object.assign(document.createElement("em"), { textContent: `Starting at ${Math.floor(video.start / 60)}:${String(video.start % 60).padStart(2, "0")} — about ${Math.ceil(seconds / 60)} min of break left.` }),
+      timer,
     );
-    // replaceChildren detaches the picker; re-append and reveal it here so
-    // the video actually plays.
-    overlay.replaceChildren(caption, picker);
+    // replaceChildren detaches the picker and close button; re-append and
+    // reveal them here so the video actually plays.
+    overlay.replaceChildren(closeBtn, caption, picker);
     picker.src = `https://www.youtube.com/embed/${video.id}?start=${video.start}&autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
     picker.hidden = false;
     overlay.hidden = false;
     active = true;
-    shown = { video, seconds };
+    shown = { video, seconds, endsAt: Date.now() + seconds * 1000 };
+    updateCountdown();
   }
 
   function hideOverlay() {
@@ -143,10 +187,11 @@
     while (index < signals().length) {
       const { hasAds, allBackupsAdLaden, isStrippingAdSegments } = signals()[index++];
       if (!hasAds) {
+        dismissed = false;
         if (!forced && active) hideOverlay();
         continue;
       }
-      if (active || forced || !catalog.length) continue;
+      if (active || forced || dismissed || !catalog.length) continue;
       if (allBackupsAdLaden || isStrippingAdSegments) {
         const seconds = 90;
         const video = pick(catalog, seconds);
@@ -163,6 +208,7 @@
     if (shown && (!overlay || !overlay.isConnected)) {
       if (mount()) showOverlay(shown.video, shown.seconds);
     }
+    updateCountdown();
     observeSignals();
   }, 500);
 })();

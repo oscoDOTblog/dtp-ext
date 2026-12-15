@@ -90,7 +90,7 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
   const previewBtn = document.createElement("button");
   previewBtn.type = "button";
   previewBtn.className = "tool-btn";
-  previewBtn.textContent = "Preview ad break";
+  previewBtn.textContent = "Preview ad break (30s)";
   let isPreviewing = false;
 
   const statusEl = document.createElement("p");
@@ -188,7 +188,7 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
           force: false,
         });
         if (!response?.ok) throw new Error(response?.error || "Could not stop the preview.");
-        previewBtn.textContent = "Preview ad break";
+        previewBtn.textContent = "Preview ad break (30s)";
         showToast("Preview stopped.");
       } catch (err) {
         isPreviewing = true;
@@ -215,11 +215,12 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
       const response = await chrome.runtime.sendMessage({
         type: "dtp-twitch-ad-break-force",
         force: true,
+        seconds: 30,
       });
       if (!response?.ok) throw new Error(response?.error || "Could not start the preview.");
       isPreviewing = true;
       previewBtn.textContent = "Stop preview";
-      showToast("Previewing an ad break on your Twitch tab.");
+      showToast("Previewing a 30-second ad break on your Twitch tab.");
     } catch (err) {
       showToast(err?.message || "Could not start the preview.", true);
     } finally {
