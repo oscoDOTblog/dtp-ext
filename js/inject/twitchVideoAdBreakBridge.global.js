@@ -30,6 +30,16 @@
     if (changes.twitchVideoCatalogState || changes.twitchVideoBreakPlayEnabled) read();
   });
 
+  // Relay the popup's "preview an ad break" message into the page world,
+  // which cannot hear chrome.runtime messages directly.
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message?.type !== "dtp-twitch-ad-break-force") return;
+    window.postMessage(
+      { type: "dtp-twitch-ad-break-force", force: message.force === true, seconds: message.seconds },
+      window.location.origin,
+    );
+  });
+
   read();
   for (const delay of [1000, 3000, 6000]) {
     setTimeout(read, delay);

@@ -235,6 +235,24 @@ chrome.contextMenus?.onClicked?.addListener((info, tab) => {
   });
 });
 
+async function forceTwitchAdBreakPreview(message) {
+  const tabs = await chrome.tabs.query({ url: ["*://*.twitch.tv/*"] });
+  const target = tabs.find((tab) => tab.active) ?? tabs[0];
+  if (!target) {
+    throw new Error("No Twitch tab is open. Open a Twitch stream and try again.");
+  }
+  try {
+    await chrome.tabs.sendMessage(target.id, {
+      type: "dtp-twitch-ad-break-force",
+      force: message.force !== false,
+      seconds: Math.min(300, Math.max(30, Math.round(Number(message.seconds) || 90))),
+    });
+  } catch {
+    throw new Error("Could not reach that Twitch tab. Enable the Twitch Ad Block and reload the tab.");
+  }
+  return { ok: true };
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "dtp-twitch-video-catalog-start" || message?.type === "dtp-twitch-video-catalog-check") {
     if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return;
@@ -243,6 +261,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       : checkTwitchVideoCatalogRefresh();
     operation.then(
       () => sendResponse({ ok: true }),
+      (err) => sendResponse({ ok: false, error: err?.message || String(err) })
+    );
+    return true;
+  }
+  if (message?.type === "dtp-twitch-ad-break-force") {
+    if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return;
+    forceTwitchAdBreakPreview(message).then(
+      (response) => sendResponse(response),
       (err) => sendResponse({ ok: false, error: err?.message || String(err) })
     );
     return true;

@@ -87,6 +87,12 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
   videoLabel.textContent = "Play YouTube during blank ad breaks";
   videoRow.append(videoInput, videoLabel);
 
+  const previewBtn = document.createElement("button");
+  previewBtn.type = "button";
+  previewBtn.className = "tool-btn";
+  previewBtn.textContent = "Preview ad break";
+  let isPreviewing = false;
+
   const statusEl = document.createElement("p");
   statusEl.className = "tool-form-desc twitch-ad-block-status";
   statusEl.textContent = "Loading Twitch Ad Block setting…";
@@ -125,7 +131,7 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
   note.textContent =
     "Ad blocking may violate Twitch ToS. Twitch Turbo is the official ad-free option.";
 
-  panel.append(desc, enableRow, videoRow, statusEl, updateStatusEl, footer, note);
+  panel.append(desc, enableRow, videoRow, previewBtn, statusEl, updateStatusEl, footer, note);
   mountTwitchEmotesToggle(panel, showToast);
   const unmountCatalog = mountTwitchVideoCatalogPanel(panel, showToast);
   container.appendChild(panel);
@@ -169,6 +175,55 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
       showToast(err?.message || "Could not save the ad-break video setting.", true);
     } finally {
       videoInput.disabled = false;
+    }
+  });
+
+  previewBtn.addEventListener("click", async () => {
+    if (isPreviewing) {
+      isPreviewing = false;
+      previewBtn.disabled = true;
+      try {
+        const response = await chrome.runtime.sendMessage({
+          type: "dtp-twitch-ad-break-force",
+          force: false,
+        });
+        if (!response?.ok) throw new Error(response?.error || "Could not stop the preview.");
+        previewBtn.textContent = "Preview ad break";
+        showToast("Preview stopped.");
+      } catch (err) {
+        isPreviewing = true;
+        showToast(err?.message || "Could not stop the preview.", true);
+      } finally {
+        previewBtn.disabled = false;
+      }
+      return;
+    }
+
+    previewBtn.disabled = true;
+    try {
+      const blockerEnabled = await getTwitchAdBlockEnabled().catch(() => false);
+      if (!blockerEnabled) {
+        throw new Error("Enable “Block Twitch ads” first, then reload your Twitch tabs.");
+      }
+      if (!videoInput.checked) {
+        throw new Error("Enable “Play YouTube during blank ad breaks” first.");
+      }
+      const { twitchVideoCatalogState } = await chrome.storage.local.get("twitchVideoCatalogState");
+      if (!twitchVideoCatalogState?.catalog?.entries?.length) {
+        throw new Error("Refresh the video catalog first — there is nothing to play.");
+      }
+      const response = await chrome.runtime.sendMessage({
+        type: "dtp-twitch-ad-break-force",
+        force: true,
+      });
+      if (!response?.ok) throw new Error(response?.error || "Could not start the preview.");
+      isPreviewing = true;
+      previewBtn.textContent = "Stop preview";
+      showToast("Previewing an ad break on your Twitch tab.");
+    } catch (err) {
+      showToast(err?.message || "Could not start the preview.", true);
+    } finally {
+      previewBtn.disabled = false;
     }
   });
 
