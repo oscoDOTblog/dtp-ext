@@ -1,5 +1,5 @@
 import { getVideodlCookieSettings } from "./videodlCookieSettings.js";
-import { assertLoopbackApiUrl } from "./videodlCookieSync.js";
+import { assertVideodlApiUrl } from "./videodlCookieSync.js";
 
 export const TWITCH_VIDEO_CATALOG_KEY = "twitchVideoCatalogState";
 export const TWITCH_VIDEO_CATALOG_ALARM = "dtp-twitch-video-catalog-refresh";
@@ -84,7 +84,7 @@ export function startTwitchVideoCatalogRefresh(channelUrl) {
       throw new Error("Enter a YouTube channel URL.");
     }
     const settings = await getVideodlCookieSettings();
-    const origin = assertLoopbackApiUrl(settings.videodlCookieApiUrl);
+    const origin = assertVideodlApiUrl(settings.videodlCookieApiUrl);
     const { response, data } = await requestVideoDL(origin, ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -94,7 +94,7 @@ export function startTwitchVideoCatalogRefresh(channelUrl) {
     });
 
     if (response.status === 404) {
-      throw new Error("Update your local VideoDL to a version with catalog support.");
+      throw new Error("Update your VideoDL server to a version with catalog support.");
     }
     if (!response.ok) {
       throw new Error(typeof data?.detail === "string" ? data.detail : "VideoDL couldn’t start the refresh.");
@@ -131,7 +131,7 @@ export function checkTwitchVideoCatalogRefresh() {
       return finishRefresh(state, "The catalog refresh timed out. Try again.");
     }
 
-    const origin = assertLoopbackApiUrl(refresh.origin);
+    const origin = assertVideodlApiUrl(refresh.origin);
     const result = await requestVideoDL(origin, `${ENDPOINT}/${encodeURIComponent(refresh.jobId)}`)
       .catch(() => null);
     // A brief interruption shouldn't discard a job that is still running.

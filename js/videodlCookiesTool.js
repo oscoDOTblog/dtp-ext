@@ -16,7 +16,7 @@ import {
   saveVideodlCookieSettings,
 } from "./lib/videodlCookieSettings.js";
 import {
-  assertLoopbackApiUrl,
+  assertVideodlApiUrl,
   probeVideodlCookies,
   requestCookiesPermission,
 } from "./lib/videodlCookieSync.js";
@@ -49,7 +49,7 @@ function formatTimestamp(value) {
 }
 
 /**
- * Push YouTube cookies from this Chrome profile to local VideoDL.
+ * Push YouTube cookies from this Chrome profile to VideoDL.
  * @returns {() => void} cleanup
  */
 export function mountVideodlCookiesTool(container, { showToast }) {
@@ -59,7 +59,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   const desc = document.createElement("p");
   desc.className = "tool-form-desc";
   desc.textContent =
-    "Pushes YouTube cookies from this Chrome profile to local VideoDL. Stay signed in on youtube.com. VideoDL must be running on loopback.";
+    "Pushes YouTube cookies from this Chrome profile to VideoDL. Stay signed in on youtube.com. Point it at a loopback server (http://127.0.0.1) or your own https:// VideoDL host.";
 
   const statusCard = document.createElement("div");
   statusCard.className = "videodl-cookies-status-card";
@@ -141,7 +141,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   apiInput.spellcheck = false;
   apiInput.placeholder = DEFAULT_API_URL;
   const apiDescription = createCossFieldDescription({
-    text: "Loopback only (127.0.0.1 or localhost).",
+    text: "http:// is loopback only (127.0.0.1 or localhost); use https:// for other hosts.",
     id: "videodl-cookie-api-url-help",
   });
   apiInput.setAttribute("aria-describedby", apiDescription.id);
@@ -214,7 +214,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
     const apiUrl = apiInput.value.trim() || DEFAULT_API_URL;
     setReachable("unknown", `Checking ${apiUrl}…`);
     try {
-      assertLoopbackApiUrl(apiUrl);
+      assertVideodlApiUrl(apiUrl);
       const status = await probeVideodlCookies(apiUrl);
       if (disposed) {
         return;
@@ -237,7 +237,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   }
 
   async function persistApiUrl() {
-    const apiUrl = assertLoopbackApiUrl(apiInput.value.trim() || DEFAULT_API_URL);
+    const apiUrl = assertVideodlApiUrl(apiInput.value.trim() || DEFAULT_API_URL);
     apiInput.value = apiUrl;
     await saveVideodlCookieSettings({ videodlCookieApiUrl: apiUrl });
     return apiUrl;

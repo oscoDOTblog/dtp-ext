@@ -30,8 +30,8 @@ Click the extension icon for the tool launcher (favorites pin tools to the top):
 | **Currency Converter** | Live ECB rates via Frankfurter |
 | **Points Conversion** | Loyalty points → USD estimate (cents-per-mile valuations) |
 | **Form Inject** | Scan/fill form fields on the active tab with mock profiles & presets |
-| **Twitch Ad Block** | Optional in-stream/overlay blocking on `*.twitch.tv` (vendored [vaft](https://github.com/ryanbr/TwitchAdSolutions)); opt-in 7TV emotes in chat + picker; optional YouTube over blank ad breaks from a catalog refreshed via local VideoDL |
-| **VideoDL Cookies** | Push YouTube cookies from this Chrome profile to local VideoDL (`127.0.0.1:8545`); optional 6-hour auto-sync |
+| **Twitch Ad Block** | Optional in-stream/overlay blocking on `*.twitch.tv` (vendored [vaft](https://github.com/ryanbr/TwitchAdSolutions)); opt-in 7TV emotes in chat + picker; optional YouTube over blank ad breaks from a catalog refreshed via VideoDL |
+| **VideoDL Cookies** | Push YouTube cookies from this Chrome profile to VideoDL (loopback `127.0.0.1:8545` or your own `https://` host); optional 6-hour auto-sync |
 | **Bandcamp Streamer** | Continuous streaming from Bandcamp feeds, collections, wishlists, and artist pages; remappable hotkeys |
 
 **Colors** is listed as coming soon.
