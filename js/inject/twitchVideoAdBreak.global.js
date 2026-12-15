@@ -87,9 +87,10 @@
       textContent: [
         ".dtp-ad-break-video{position:absolute;inset:0;z-index:2147483646;background:#000;overflow:hidden}",
         ".dtp-ad-break-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
-        ".dtp-ad-break-caption{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#efeff1;text-align:center;font:12px/1.5 system-ui;background:rgba(0,0,0,.7);padding:8px 12px;border-radius:8px}",
-        ".dtp-ad-break-caption a{color:#bf94ff}",
-        ".dtp-ad-break-close{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.7);color:#efeff1;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 10px;font:12px/1.4 system-ui;cursor:pointer}",
+        ".dtp-ad-break-panel{position:absolute;top:12px;left:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(420px,calc(100% - 24px));color:#efeff1;text-align:left;font:12px/1.5 system-ui;background:rgba(0,0,0,.7);padding:10px 12px;border-radius:8px}",
+        ".dtp-ad-break-panel a{color:#bf94ff}",
+        ".dtp-ad-break-close{background:rgba(255,255,255,.08);color:#efeff1;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 12px;font:12px/1.4 system-ui;cursor:pointer}",
+        ".dtp-ad-break-close:hover{background:rgba(255,255,255,.15)}",
         ".dtp-ad-break-close:hover{background:rgba(255,255,255,.15)}",
       ].join(""),
     }));
@@ -149,8 +150,6 @@
   }
 
   function showOverlay(video, seconds) {
-    const caption = document.createElement("div");
-    caption.className = "dtp-ad-break-caption";
     const timer = document.createElement("div");
     timer.className = "dtp-ad-break-timer";
     timer.replaceChildren(
@@ -158,14 +157,19 @@
       Object.assign(document.createElement("span"), { className: "dtp-ad-break-count" }),
       " left",
     );
-    caption.replaceChildren(
+    // Info panel sits in the overlay's top-left corner: break message, link,
+    // live countdown, and the ✕ Stop button right beneath it.
+    const panel = document.createElement("div");
+    panel.className = "dtp-ad-break-panel";
+    panel.replaceChildren(
       "Playing a random video from your saved catalog until the stream resumes.",
       Object.assign(document.createElement("a"), { href: `https://www.youtube.com/watch?v=${video.id}&t=${video.start}s`, target: "_blank", rel: "noopener", textContent: "Open on YouTube" }),
       timer,
+      closeBtn,
     );
-    // replaceChildren detaches the picker and close button; re-append and
-    // reveal them here so the video actually plays.
-    overlay.replaceChildren(closeBtn, caption, picker);
+    // replaceChildren detaches the picker; re-append and reveal it here so
+    // the video actually plays.
+    overlay.replaceChildren(panel, picker);
     picker.src = `https://www.youtube.com/embed/${video.id}?start=${video.start}&autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
     picker.hidden = false;
     overlay.hidden = false;
