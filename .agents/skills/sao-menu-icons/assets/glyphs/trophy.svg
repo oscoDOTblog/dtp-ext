@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path class="a-line" d="M36 30H25.5V38L38 48.5" stroke-width="4"/>
+  <path class="a-line" d="M64 30H74.5V38L62 48.5" stroke-width="4"/>
+  <polygon class="b" points="50,24 33,24 35.5,46 43.5,55 50,55"/>
+  <polygon class="a" points="50,24 67,24 64.5,46 56.5,55 50,55"/>
+  <rect class="a" x="47" y="54" width="6" height="12"/>
+  <polygon class="a" points="41,65 59,65 62,70 38,70"/>
+  <rect class="a" x="34" y="71.5" width="32" height="5.5"/>
+</svg>

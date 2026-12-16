@@ -1,0 +1,154 @@
+/*
+ * Live state colors for the sprite built by scripts/build-icons.mjs --sprite.
+ *
+ * <svg class="sao-icon" data-state="idle" viewBox="0 0 100 100" aria-hidden="true">
+ *   <use href="#sao-badge" />
+ *   <use href="#sao-bell" class="sao-icon-glyph" />
+ * </svg>
+ *
+ * For confirm and cancel, use #sao-badge-dialog as the first <use>.
+ *
+ * Dark pages: put data-sao-icon-theme="dark" on <html> or any wrapper, or "auto" to
+ * follow the visitor's system setting. "light" switches a nested panel back. Set
+ * --sao-icon-page to the page color and the discs are mixed from it.
+ *
+ * Keep the colors in step with STATES in scripts/build-icons.mjs.
+ */
+
+:root {
+  --sao-icon-accent: #eba601;
+  --sao-icon-accent-tint: #f0bf4a;
+  --sao-icon-accent-wash: #f8eac9;
+  --sao-icon-paper: #fbfbfb;
+  --sao-icon-charcoal: #4d4d4d;
+}
+
+[data-sao-icon-theme="light"] {
+  --sao-icon-scheme: light;
+}
+
+[data-sao-icon-theme="dark"] {
+  --sao-icon-scheme: dark;
+}
+
+[data-sao-icon-theme="auto"] {
+  --sao-icon-scheme: light dark;
+}
+
+/*
+ * Default state: light. a = main tone, b = second tone, c = faint wash.
+ * light-dark(x, y) picks x in the light theme and y in the dark one.
+ */
+.sao-icon {
+  color-scheme: var(--sao-icon-scheme, light);
+  --sao-icon-ground: var(--sao-icon-page, #2f2f33);
+  --sao-icon-raised: color-mix(in srgb, var(--sao-icon-ground), white 10%);
+  --sao-icon-amber: var(--sao-icon-accent);
+
+  --sao-icon-disc: light-dark(var(--sao-icon-paper), var(--sao-icon-raised));
+  --sao-icon-a: var(--sao-icon-amber);
+  --sao-icon-b: light-dark(
+    var(--sao-icon-accent-tint),
+    color-mix(in srgb, var(--sao-icon-amber), var(--sao-icon-ground) 28%)
+  );
+  --sao-icon-c: light-dark(
+    var(--sao-icon-accent-wash),
+    color-mix(in srgb, var(--sao-icon-ground), var(--sao-icon-amber) 30%)
+  );
+  --sao-icon-ring: none;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.sao-icon[data-state="idle"] {
+  --sao-icon-a: light-dark(#c9c9c9, color-mix(in srgb, var(--sao-icon-ground), white 57%));
+  --sao-icon-b: light-dark(#dcdcdc, color-mix(in srgb, var(--sao-icon-ground), white 40%));
+  --sao-icon-c: light-dark(#efefef, color-mix(in srgb, var(--sao-icon-ground), white 18%));
+}
+
+.sao-icon[data-state="dark"] {
+  --sao-icon-disc: light-dark(var(--sao-icon-charcoal), var(--sao-icon-raised));
+  --sao-icon-a: var(--sao-icon-paper);
+  --sao-icon-b: #c9c9c9;
+  --sao-icon-c: light-dark(#707070, color-mix(in srgb, var(--sao-icon-ground), white 25%));
+}
+
+/* Inside a toggled or current control, the icon lights up without changing data-state. */
+.sao-icon[data-state="active"],
+.sao-icon[data-state="selected"],
+:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) > .sao-icon {
+  --sao-icon-disc: var(--sao-icon-amber);
+  --sao-icon-a: var(--sao-icon-paper);
+  --sao-icon-b: var(--sao-icon-accent-wash);
+  --sao-icon-c: var(--sao-icon-accent-tint);
+}
+
+.sao-icon[data-state="selected"],
+:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) > .sao-icon {
+  --sao-icon-ring: var(--sao-icon-amber);
+}
+
+.sao-icon:is([data-state^="confirm"], [data-state^="cancel"]) {
+  --sao-icon-a: var(--sao-icon-paper);
+  --sao-icon-ring: var(--sao-icon-disc);
+}
+
+.sao-icon[data-state="confirm"] {
+  --sao-icon-disc: light-dark(#3177bc, #3f8ddb);
+  --sao-icon-b: #d3e2f0;
+  --sao-icon-c: light-dark(#5b93ca, #65a4e2);
+  --sao-icon-shade: #163a60;
+}
+
+.sao-icon[data-state="confirm-soft"] {
+  --sao-icon-disc: #8cfffa;
+  --sao-icon-b: #dcfffd;
+  --sao-icon-c: #b5fffc;
+  --sao-icon-shade: #3177bc;
+}
+
+.sao-icon[data-state="cancel"] {
+  --sao-icon-disc: light-dark(#c82864, #e0437f);
+  --sao-icon-b: #f3d0dd;
+  --sao-icon-c: light-dark(#d5547f, #e76999);
+  --sao-icon-shade: #6f0d31;
+}
+
+.sao-icon[data-state="cancel-soft"] {
+  --sao-icon-disc: #ff8cfa;
+  --sao-icon-b: #ffdcfd;
+  --sao-icon-c: #ffb5fc;
+  --sao-icon-shade: #c82864;
+}
+
+/* Dialog glyphs are smaller and look pressed in: a dark edge along the top. */
+.sao-icon:is([data-state^="confirm"], [data-state^="cancel"]) .sao-icon-glyph {
+  transform: scale(0.7807);
+  transform-origin: 50px 50px;
+  filter: drop-shadow(0 -1.6px 0 var(--sao-icon-shade));
+}
+
+/*
+ * The stock tones are faint. On request, deepen them on light pages, brighten idle on
+ * dark ones, and put a dark glyph on the amber disc there.
+ */
+@media (prefers-contrast: more) {
+  .sao-icon {
+    --sao-icon-amber: light-dark(#9a6700, var(--sao-icon-accent));
+    --sao-icon-accent-tint: #b98a2e;
+  }
+  .sao-icon[data-state="idle"] {
+    --sao-icon-a: light-dark(#6b6b6b, color-mix(in srgb, var(--sao-icon-ground), white 85%));
+    --sao-icon-b: light-dark(#8a8a8a, color-mix(in srgb, var(--sao-icon-ground), white 65%));
+  }
+  .sao-icon[data-state="active"],
+  .sao-icon[data-state="selected"],
+  :is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) > .sao-icon {
+    --sao-icon-a: light-dark(var(--sao-icon-paper), var(--sao-icon-ground));
+    --sao-icon-b: light-dark(
+      var(--sao-icon-accent-wash),
+      color-mix(in srgb, var(--sao-icon-ground), var(--sao-icon-amber) 25%)
+    );
+  }
+}

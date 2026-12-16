@@ -105,6 +105,19 @@ function showToolPanel(toolId) {
   toolPanelTitle.textContent = tool.label;
   toolPanelContent.replaceChildren();
 
+  // The open tool's icon in its selected (amber disc) state.
+  let panelIcon = toolPanelView.querySelector(".tool-panel-icon");
+  if (!panelIcon) {
+    panelIcon = document.createElement("img");
+    panelIcon.className = "tool-panel-icon";
+    panelIcon.alt = "";
+    panelIcon.width = 24;
+    panelIcon.height = 24;
+    panelIcon.decoding = "async";
+    toolPanelTitle.before(panelIcon);
+  }
+  panelIcon.src = getToolIconPath(tool.id, "selected");
+
   const mounter = TOOL_MOUNTERS[toolId];
   if (mounter) {
     panelCleanup = mounter(toolPanelContent, { showToast, hideToast });

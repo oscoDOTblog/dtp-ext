@@ -1,22 +1,28 @@
 import { TOOLS } from "./toolSettings.js";
 
+/* SAO menu icons (sao-menu-icons skill): dark-theme badge SVGs, one file per
+   state. The tool list uses the idle state; an open tool's panel header uses
+   the selected state. */
 export const TOOL_ICONS = {
-  [TOOLS.SETTINGS]: "assets/tools/settings.svg",
-  [TOOLS.EMOJIS]: "assets/tools/emojis.svg",
-  [TOOLS.YOUTUBE_PLAYLIST]: "assets/tools/youtube-playlist.svg",
-  [TOOLS.VIDEO_DOWNLOADER]: "assets/tools/video-downloader.svg",
-  [TOOLS.CLOUDFLARE_DOCKER]: "assets/tools/cloudflare-docker.svg",
-  [TOOLS.CURRENCY_CONVERTER]: "assets/tools/currency-converter.svg",
-  [TOOLS.POINTS_CONVERTER]: "assets/tools/points-converter.svg",
-  [TOOLS.COPY_SECTION]: "assets/tools/copy-section.svg",
-  [TOOLS.FORM_INJECT]: "assets/tools/form-inject.svg",
-  [TOOLS.TWITCH_AD_BLOCK]: "assets/tools/twitch-ad-block.svg",
-  [TOOLS.APPLY_COPILOT]: "assets/tools/apply-copilot.svg",
-  [TOOLS.VIDEODL_COOKIES]: "assets/tools/videodl-cookies.svg",
-  [TOOLS.BANDCAMP_STREAMER]: "assets/tools/default.svg",
-  [TOOLS.COLORS]: "assets/tools/colors.svg",
+  [TOOLS.SETTINGS]: "gear",
+  [TOOLS.EMOJIS]: "smile",
+  [TOOLS.YOUTUBE_PLAYLIST]: "play",
+  [TOOLS.VIDEO_DOWNLOADER]: "download",
+  [TOOLS.CLOUDFLARE_DOCKER]: "cube",
+  [TOOLS.CURRENCY_CONVERTER]: "exchange",
+  [TOOLS.POINTS_CONVERTER]: "coins",
+  [TOOLS.COPY_SECTION]: "copy",
+  [TOOLS.FORM_INJECT]: "form",
+  [TOOLS.TWITCH_AD_BLOCK]: "shield",
+  [TOOLS.APPLY_COPILOT]: "spark",
+  [TOOLS.VIDEODL_COOKIES]: "key",
+  [TOOLS.BANDCAMP_STREAMER]: "music",
+  [TOOLS.COLORS]: "palette",
 };
 
-export function getToolIconPath(toolId) {
-  return TOOL_ICONS[toolId] ?? "assets/tools/default.svg";
+const DEFAULT_ICON = "gem";
+
+export function getToolIconPath(toolId, state = "idle") {
+  const name = TOOL_ICONS[toolId] ?? DEFAULT_ICON;
+  return `assets/icons/dark/${name}-${state}.svg`;
 }

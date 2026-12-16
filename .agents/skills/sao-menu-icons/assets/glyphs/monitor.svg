@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <polygon class="a" points="24,26 76,26 78,28 78,63 76,65 24,65 22,63 22,28"/>
+  <polygon class="b" points="26.5,30.5 60,30.5 40,60.5 26.5,60.5"/>
+  <polygon class="a" points="45,65 55,65 57.5,73 42.5,73"/>
+  <rect class="a" x="35" y="72.5" width="30" height="4.5"/>
+</svg>

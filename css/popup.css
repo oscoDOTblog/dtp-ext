@@ -218,8 +218,15 @@ body {
 
 .tool-button-icon {
   flex-shrink: 0;
-  width: 1.375rem;
-  height: 1.375rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  display: block;
+}
+
+.tool-panel-icon {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
   display: block;
 }
 

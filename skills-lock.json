@@ -1,5 +1,12 @@
 {
   "skills": {
+    "sao-menu-icons": {
+      "commit": "c70737410d92654dd5a20a61136498a0f67fd63b",
+      "computedHash": "53d4f55c98d786dfc62648e9c775196a0f0c7bc320d6abfce51947b93944ec66",
+      "skillPath": "skills/design-systems/sao-menu-icons/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    },
     "sao-motion-lab-web": {
       "commit": "c70737410d92654dd5a20a61136498a0f67fd63b",
       "computedHash": "680529d39326cc4464afee346689557527986f6e63616966471e7905da4e876d",
