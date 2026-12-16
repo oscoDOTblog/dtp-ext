@@ -727,10 +727,10 @@
       height: 34px;
       margin: 0;
       padding: 0 8px;
-      border: 1px solid rgba(255, 20, 147, 0.5);
+      border: 1px solid rgba(243, 183, 92, 0.55);
       border-radius: 999px;
       background: rgba(20, 20, 20, 0.92);
-      color: #ff69b4;
+      color: #f3b75c;
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
@@ -746,13 +746,13 @@
     .fab:focus-visible {
       gap: 6px;
       opacity: 1;
-      border-color: #ff1493;
+      border-color: #f3b75c;
       background: rgba(28, 28, 28, 0.98);
       outline: none;
     }
 
     .fab:focus-visible {
-      box-shadow: 0 0 0 3px rgba(255, 20, 147, 0.35);
+      box-shadow: 0 0 0 3px rgba(243, 183, 92, 0.4);
     }
 
     .fab[data-copied="true"] {

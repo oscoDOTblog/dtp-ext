@@ -133,16 +133,16 @@ h2:has(#playlist-header) {
 /* dtp-os addition: shared dtp-tunes-style player bar (artist + release).
    Dark by default; html[data-dtp-player-theme="light"] flips the vars below. */
 #dtp-player-bar {
-    --dtp-accent: #ff1493;
-    --bar-bg: #121214;
-    --bar-border: #232326;
-    --bar-fg: #f5f5f7;
-    --bar-muted: #a3a3ab;
-    --bar-faint: #6b6b73;
-    --bar-hover: #1f1f22;
+    --dtp-accent: #f3b75c;
+    --bar-bg: #141415;
+    --bar-border: #292827;
+    --bar-fg: #f4f0e9;
+    --bar-muted: #a09b94;
+    --bar-faint: #85817b;
+    --bar-hover: #2b2115;
     --bar-track: #1f1f22;
-    --play-bg: #f5f5f7;
-    --play-fg: #0a0a0c;
+    --play-bg: #f4f0e9;
+    --play-fg: #0d0d0e;
     --play-hover: #ffffff;
     --thumb: #f5f5f7;
     --dtp-slider-fill: #ffffff;
@@ -221,7 +221,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
 }
 
 #dtp-player-now.is-idle:hover {
-    color: var(--dtp-accent, #ff1493);
+    color: var(--dtp-accent, #f3b75c);
 }
 
 #dtp-player-artist {
@@ -285,13 +285,13 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
 /* Active toggles (shuffle/repeat/queue): accent color only, per dtp-tunes
    IconButton — no tinted background. */
 .dtp-a-btn.is-active {
-    color: var(--dtp-accent, #ff1493) !important;
+    color: var(--dtp-accent, #f3b75c) !important;
     background: transparent !important;
 }
 
 .dtp-a-btn.is-active:hover {
     background: var(--bar-hover) !important;
-    color: color-mix(in srgb, var(--dtp-accent, #ff1493) 70%, #ffffff) !important;
+    color: color-mix(in srgb, var(--dtp-accent, #f3b75c) 70%, #ffffff) !important;
 }
 
 .dtp-a-btn svg {
@@ -438,7 +438,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
 }
 
 .dtp-a-btn.is-busy {
-    color: var(--dtp-accent, #ff1493) !important;
+    color: var(--dtp-accent, #f3b75c) !important;
 }
 
 .dtp-a-btn.is-busy svg {
@@ -464,9 +464,9 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
 .dtp-a-dl-progress-fill {
     height: 100%;
     width: 0%;
-    background: var(--dtp-accent, #ff1493);
+    background: var(--dtp-accent, #f3b75c);
     border-radius: 0 2px 2px 0;
-    box-shadow: 0 0 8px 0 var(--dtp-accent, #ff1493);
+    box-shadow: 0 0 8px 0 var(--dtp-accent, #f3b75c);
     transition: width 0.25s ease;
 }
 
@@ -614,7 +614,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
 }
 
 .dtp-a-queue-row.is-active .dtp-a-queue-title {
-    color: var(--dtp-accent, #ff1493);
+    color: var(--dtp-accent, #f3b75c);
     font-weight: 600;
 }
 
@@ -631,7 +631,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
    class-only selectors, and Bandcamp uses no !important in these rules, so
    none is needed here either. */
 #collection-player {
-    --dtp-accent: #ff1493;
+    --dtp-accent: #f3b75c;
 }
 
 html[data-dtp-player-theme="dark"] #collection-player .carousel-player {
@@ -702,7 +702,7 @@ html[data-dtp-player-theme="dark"] #collection-player .carousel-player .vol-icon
 }
 
 html[data-dtp-player-theme="dark"] #collection-player .carousel-player .queue-icon.active {
-    fill: var(--dtp-accent, #ff1493);
+    fill: var(--dtp-accent, #f3b75c);
 }
 
 html[data-dtp-player-theme="dark"] #collection-player .carousel-player .queue-header .close-icon {

@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "sao-motion-lab-web": {
+      "commit": "c70737410d92654dd5a20a61136498a0f67fd63b",
+      "computedHash": "680529d39326cc4464afee346689557527986f6e63616966471e7905da4e876d",
+      "skillPath": "skills/design-systems/sao-motion-lab-web/SKILL.md",
+      "source": "oscoDOTblog/osco-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

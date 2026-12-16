@@ -4,19 +4,19 @@
    Persists until the next copy or a page reload, so the copied region stays
    identifiable. Outline and outline-offset do not affect page layout. */
 .dtp-copy-section-highlight {
-  outline: 2px solid rgba(255, 20, 147, 0.9) !important;
+  outline: 2px solid rgba(243, 183, 92, 0.95) !important;
   outline-offset: 2px;
   animation: dtp-copy-section-flash-in 0.7s ease-out;
 }
 
 @keyframes dtp-copy-section-flash-in {
   0% {
-    background-color: rgba(255, 20, 147, 0.22);
-    box-shadow: 0 0 0 6px rgba(255, 20, 147, 0.18);
+    background-color: rgba(243, 183, 92, 0.26);
+    box-shadow: 0 0 0 6px rgba(243, 183, 92, 0.22);
   }
   100% {
     background-color: transparent;
-    box-shadow: 0 0 0 0 rgba(255, 20, 147, 0);
+    box-shadow: 0 0 0 0 rgba(243, 183, 92, 0);
   }
 }
 

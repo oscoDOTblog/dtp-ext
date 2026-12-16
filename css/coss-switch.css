@@ -23,7 +23,7 @@
 }
 
 [data-slot="switch"]:hover:not(:disabled) {
-  border-color: var(--hot-pink-border);
+  border-color: var(--accent-border);
 }
 
 [data-slot="switch"]:focus-visible {

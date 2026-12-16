@@ -1,12 +1,12 @@
 /* Scope the dtp-os palette to the replacement and its return button. */
 .dtp-yt-playlist,
 ytd-playlist-panel-renderer + .dtp-yt-button {
-  --dtp-yt-bg: #141414;
-  --dtp-yt-fg: #f5f5f5;
-  --dtp-yt-muted: #b1adb0;
-  --dtp-yt-border: #393237;
-  --dtp-yt-accent: #ff69b4;
-  --dtp-yt-selection: #381c2b;
+  --dtp-yt-bg: #141415;
+  --dtp-yt-fg: #f4f0e9;
+  --dtp-yt-muted: #a09b94;
+  --dtp-yt-border: #292827;
+  --dtp-yt-accent: #f3b75c;
+  --dtp-yt-selection: #2b2115;
   color: var(--dtp-yt-fg);
   font: 14px/1.35 system-ui, sans-serif;
 }

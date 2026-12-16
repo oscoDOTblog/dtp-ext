@@ -8,10 +8,10 @@
   padding: 4px;
   overflow: auto;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 20, 147, 0.45);
+  border: 1px solid rgba(243, 183, 92, 0.5);
   border-radius: 10px;
-  background: #141414;
-  color: #f5f5f5;
+  background: #141415;
+  color: #f4f0e9;
   box-shadow:
     0 10px 28px rgba(0, 0, 0, 0.55),
     0 0 0 1px rgba(255, 255, 255, 0.04);
@@ -49,7 +49,7 @@
 
 #dtp-emoji-autocomplete-root .dtp-emoji-ac-item:hover,
 #dtp-emoji-autocomplete-root .dtp-emoji-ac-item-active {
-  background: rgba(255, 20, 147, 0.18);
+  background: rgba(243, 183, 92, 0.22);
 }
 
 #dtp-emoji-autocomplete-root .dtp-emoji-ac-glyph {
@@ -63,5 +63,5 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #cfcfcf;
+  color: #d5cfc5;
 }

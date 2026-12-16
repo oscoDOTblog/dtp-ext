@@ -70,6 +70,7 @@ export function mountBandcampStreamerTool(container, { showToast }) {
 
   const enableInput = document.createElement("input");
   enableInput.type = "checkbox";
+  enableInput.className = "branding-enable-input";
   enableInput.id = "bandcamp-streamer-enabled";
 
   const enableLabel = document.createElement("span");
@@ -85,6 +86,7 @@ export function mountBandcampStreamerTool(container, { showToast }) {
 
   const themeInput = document.createElement("input");
   themeInput.type = "checkbox";
+  themeInput.className = "branding-enable-input";
   themeInput.id = "bandcamp-streamer-theme-light";
 
   const themeLabel = document.createElement("span");

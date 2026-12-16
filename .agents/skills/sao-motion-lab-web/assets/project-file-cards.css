@@ -1,0 +1,96 @@
+/* Optional component; load after motion-lab-tokens.css. */
+.sao-project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sao-project-card {
+  overflow: hidden;
+  border: 1px solid var(--sao-motion-border);
+  border-radius: 7px;
+  background: var(--sao-motion-surface);
+  color: var(--sao-motion-text);
+}
+
+.sao-project-art {
+  --sao-project-glow: #623a19;
+  --sao-project-ink: #ffd591;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background:
+    linear-gradient(0deg, #050608b3, transparent 45%),
+    repeating-linear-gradient(0deg, #fff1 0 1px, transparent 1px 27px),
+    repeating-linear-gradient(90deg, #fff1 0 1px, transparent 1px 27px),
+    radial-gradient(ellipse at center, var(--sao-project-glow), #101013 77%);
+  color: var(--sao-project-ink);
+}
+
+.sao-project-art[data-art="gate"] {
+  --sao-project-glow: #203d53;
+  --sao-project-ink: #a9dcff;
+}
+
+.sao-project-art[data-art="signal"] {
+  --sao-project-glow: #482f57;
+  --sao-project-ink: #e1b5ff;
+}
+
+.sao-project-file {
+  position: absolute;
+  z-index: 1;
+  inset: 12px auto auto 12px;
+  font: 500 10px/1 var(--sao-motion-font-mono);
+  letter-spacing: .09em;
+}
+
+.sao-project-art > svg {
+  width: 100%;
+  height: 100%;
+  max-height: 240px;
+  filter: drop-shadow(0 0 5px var(--sao-project-glow));
+}
+
+.sao-project-art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sao-project-art:has(> img) .sao-project-file {
+  padding: 4px 6px;
+  border-radius: 3px;
+  background: #101013;
+}
+
+.sao-project-info {
+  padding: 14px 16px 16px;
+  overflow-wrap: anywhere;
+}
+
+.sao-project-info h3 {
+  margin: 0 0 5px;
+  font: 700 23px/1.1 var(--sao-motion-font-display);
+  letter-spacing: -.035em;
+}
+
+.sao-project-info p {
+  margin: 0;
+  color: var(--sao-motion-muted);
+  font: 10px/1.3 var(--sao-motion-font-mono);
+}
+
+@media (max-width: 720px) {
+  .sao-project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 470px) {
+  .sao-project-grid { grid-template-columns: minmax(0, 1fr); }
+}

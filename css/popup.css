@@ -63,13 +63,20 @@ body {
 
 .popup-header {
   padding: 0.875rem 1rem 0.5rem;
-  border-bottom: 1px solid var(--hot-pink-border);
+  border-bottom: 1px solid var(--accent-border);
 }
 
 .popup-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+/* Amber period accent, Motion Lab wordmark style. */
+.popup-title::after {
+  content: ".";
   color: var(--accent);
 }
 
@@ -93,7 +100,7 @@ body {
    bottom edge while more rows are below the fold (class toggled in popup.js). */
 .tool-list {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 105, 180, 0.45) transparent;
+  scrollbar-color: rgba(243, 183, 92, 0.5) transparent;
 }
 
 .tool-list::-webkit-scrollbar {
@@ -101,7 +108,7 @@ body {
 }
 
 .tool-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 105, 180, 0.45);
+  background: rgba(243, 183, 92, 0.5);
   border-radius: 3px;
 }
 
@@ -162,16 +169,16 @@ body {
 
 .tool-favorite-btn:hover,
 .tool-favorite-btn:focus-visible {
-  border-color: rgba(255, 105, 180, 0.5);
-  background: rgba(255, 105, 180, 0.1);
+  border-color: rgba(243, 183, 92, 0.55);
+  background: rgba(243, 183, 92, 0.14);
   color: rgba(255, 182, 217, 0.85);
   outline: none;
 }
 
 .tool-favorite-btn.is-favorite {
-  border-color: rgba(255, 105, 180, 0.55);
-  background: rgba(255, 105, 180, 0.15);
-  color: #ff69b4;
+  border-color: rgba(243, 183, 92, 0.6);
+  background: rgba(243, 183, 92, 0.2);
+  color: var(--accent);
 }
 
 .tool-button {
@@ -192,8 +199,8 @@ body {
 
 .tool-button:hover:not(:disabled),
 .tool-button:focus-visible:not(:disabled) {
-  border-color: rgba(255, 105, 180, 0.5);
-  background: rgba(255, 105, 180, 0.1);
+  border-color: rgba(243, 183, 92, 0.55);
+  background: rgba(243, 183, 92, 0.14);
   outline: none;
 }
 
@@ -230,7 +237,7 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 0.75rem;
-  border-bottom: 1px solid rgba(255, 105, 180, 0.25);
+  border-bottom: 1px solid var(--border);
 }
 
 .back-button {
@@ -241,7 +248,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.375rem;
   background: rgba(255, 255, 255, 0.05);
-  color: #ff69b4;
+  color: var(--accent);
   cursor: pointer;
   font-size: 1rem;
   line-height: 1;
@@ -249,15 +256,20 @@ body {
 
 .back-button:hover,
 .back-button:focus-visible {
-  border-color: #ff69b4;
+  border-color: var(--accent);
   outline: none;
 }
 
 .tool-panel-title {
   margin: 0;
   font-size: 0.95rem;
-  font-weight: 600;
-  color: #ff69b4;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.tool-panel-title::after {
+  content: ".";
+  color: var(--accent);
 }
 
 .tool-panel-content {
@@ -296,9 +308,9 @@ body {
 }
 
 .emoji-search:focus {
-  border-color: #ff69b4;
+  border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 2px rgba(255, 105, 180, 0.2);
+  box-shadow: 0 0 0 2px rgba(243, 183, 92, 0.26);
 }
 
 .emoji-search::placeholder {
@@ -335,7 +347,7 @@ body {
 
 .emoji-button:hover,
 .emoji-button:focus-visible {
-  background: rgba(255, 105, 180, 0.2);
+  background: rgba(243, 183, 92, 0.26);
   outline: none;
 }
 
@@ -354,8 +366,8 @@ body {
   transform: translateX(-50%);
   padding: 0.4rem 0.875rem;
   border-radius: 0.375rem;
-  background: rgba(255, 105, 180, 0.95);
-  color: #ffffff;
+  background: rgba(243, 183, 92, 0.95);
+  color: #0d0d0e;
   font-size: 0.8rem;
   font-weight: 500;
   z-index: 10;
@@ -409,10 +421,10 @@ body {
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  border: 1px solid rgba(255, 105, 180, 0.4);
+  border: 1px solid rgba(243, 183, 92, 0.46);
   border-radius: 50%;
-  background: rgba(255, 105, 180, 0.12);
-  color: #ff69b4;
+  background: rgba(243, 183, 92, 0.16);
+  color: var(--accent);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -421,15 +433,15 @@ body {
 
 .tool-help-toggle:hover,
 .tool-help-toggle:focus-visible {
-  border-color: #ff69b4;
+  border-color: var(--accent);
   outline: none;
 }
 
 .tool-help-panel {
   padding: 0.625rem 0.75rem;
-  border: 1px solid rgba(255, 105, 180, 0.25);
+  border: 1px solid rgba(243, 183, 92, 0.32);
   border-radius: 0.375rem;
-  background: rgba(255, 105, 180, 0.06);
+  background: rgba(243, 183, 92, 0.09);
   font-size: 0.75rem;
   line-height: 1.45;
   color: rgba(245, 245, 245, 0.85);
@@ -442,7 +454,7 @@ body {
 .tool-help-panel h3 {
   margin: 0.5rem 0 0.25rem;
   font-size: 0.8rem;
-  color: #ff69b4;
+  color: var(--accent);
 }
 
 .tool-help-panel h3:first-child {
@@ -461,9 +473,12 @@ body {
 
 .tool-label {
   display: block;
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   font-weight: 500;
-  color: rgba(245, 245, 245, 0.65);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
 }
 
 .tool-textarea,
@@ -487,9 +502,9 @@ body {
 .tool-textarea:focus,
 .tool-input:focus,
 .tool-output:focus {
-  border-color: #ff69b4;
+  border-color: var(--accent);
   outline: none;
-  box-shadow: 0 0 0 2px rgba(255, 105, 180, 0.2);
+  box-shadow: 0 0 0 2px rgba(243, 183, 92, 0.26);
 }
 
 .tool-textarea::placeholder,
@@ -516,10 +531,10 @@ body {
 
 .tool-btn {
   padding: 0.5rem 0.875rem;
-  border: 1px solid rgba(255, 105, 180, 0.5);
+  border: 1px solid rgba(243, 183, 92, 0.55);
   border-radius: 0.375rem;
-  background: rgba(255, 105, 180, 0.15);
-  color: #ff69b4;
+  background: rgba(243, 183, 92, 0.2);
+  color: var(--accent);
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
@@ -527,7 +542,7 @@ body {
 
 .tool-btn:hover:not(:disabled),
 .tool-btn:focus-visible:not(:disabled) {
-  background: rgba(255, 105, 180, 0.28);
+  background: rgba(243, 183, 92, 0.34);
   outline: none;
 }
 
@@ -537,7 +552,7 @@ body {
 }
 
 .tool-btn-primary {
-  background: rgba(255, 105, 180, 0.35);
+  background: rgba(243, 183, 92, 0.4);
   color: #fff;
 }
 
@@ -562,7 +577,7 @@ body {
 
 .tool-link {
   font-size: 0.8rem;
-  color: #ff69b4;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -592,8 +607,8 @@ body {
   margin-top: 0.35rem;
   padding: 0.2rem 0.5rem;
   border-radius: 0.25rem;
-  background: rgba(255, 105, 180, 0.2);
-  color: #ff69b4;
+  background: rgba(243, 183, 92, 0.26);
+  color: var(--accent);
   font-size: 0.7rem;
   font-weight: 500;
 }
@@ -624,9 +639,9 @@ body {
 }
 
 .tool-format-btn-active {
-  border-color: #ff69b4;
-  background: rgba(255, 105, 180, 0.2);
-  color: #ff69b4;
+  border-color: var(--accent);
+  background: rgba(243, 183, 92, 0.26);
+  color: var(--accent);
 }
 
 .tool-format-btn:disabled {
@@ -667,7 +682,7 @@ body {
   height: 100%;
   width: 0%;
   border-radius: 0.25rem;
-  background: linear-gradient(90deg, #ff69b4, #ff1493);
+  background: var(--accent);
   transition: width 0.25s ease;
 }
 
@@ -757,10 +772,10 @@ body {
   gap: 0.5rem;
   margin: 0.15rem 0 0.65rem;
   padding: 0.65rem 0.7rem;
-  border: 1px solid var(--hot-pink-border);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius);
   background:
-    linear-gradient(180deg, var(--hot-pink-soft), transparent 70%),
+    linear-gradient(180deg, var(--accent-soft), transparent 70%),
     var(--bg-elevated);
 }
 
@@ -830,9 +845,9 @@ body {
   gap: 0.625rem;
   margin-bottom: 0.75rem;
   padding: 0.55rem 0.65rem;
-  border: 1px solid rgba(255, 105, 180, 0.35);
+  border: 1px solid rgba(243, 183, 92, 0.4);
   border-radius: 0.375rem;
-  background: rgba(255, 105, 180, 0.08);
+  background: rgba(243, 183, 92, 0.12);
   cursor: pointer;
   font-size: 0.8rem;
 }
@@ -840,7 +855,7 @@ body {
 .branding-enable-input {
   width: 1rem;
   height: 1rem;
-  accent-color: #ff69b4;
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -860,10 +875,10 @@ body {
   width: 1.5rem;
   height: 1.5rem;
   padding: 0;
-  border: 1px solid rgba(255, 105, 180, 0.4);
+  border: 1px solid rgba(243, 183, 92, 0.46);
   border-radius: 50%;
-  background: rgba(255, 105, 180, 0.12);
-  color: #ff69b4;
+  background: rgba(243, 183, 92, 0.16);
+  color: var(--accent);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -872,15 +887,15 @@ body {
 
 .settings-help-toggle:hover:not(:disabled),
 .settings-help-toggle:focus-visible:not(:disabled) {
-  border-color: #ff69b4;
+  border-color: var(--accent);
   outline: none;
 }
 
 .settings-help-panel {
   padding: 0.625rem 0.75rem;
-  border: 1px solid rgba(255, 105, 180, 0.25);
+  border: 1px solid rgba(243, 183, 92, 0.32);
   border-radius: 0.375rem;
-  background: rgba(255, 105, 180, 0.06);
+  background: rgba(243, 183, 92, 0.09);
   font-size: 0.75rem;
   line-height: 1.45;
   color: rgba(245, 245, 245, 0.85);
@@ -893,7 +908,7 @@ body {
 .settings-help-panel h3 {
   margin: 0.5rem 0 0.25rem;
   font-size: 0.8rem;
-  color: #ff69b4;
+  color: var(--accent);
 }
 
 .settings-help-panel h3:first-child {
@@ -939,10 +954,10 @@ body {
 .settings-help-copy-btn {
   flex-shrink: 0;
   padding: 0.3rem 0.55rem;
-  border: 1px solid rgba(255, 105, 180, 0.45);
+  border: 1px solid rgba(243, 183, 92, 0.5);
   border-radius: 0.375rem;
-  background: rgba(255, 105, 180, 0.12);
-  color: #ff69b4;
+  background: rgba(243, 183, 92, 0.16);
+  color: var(--accent);
   font-size: 0.7rem;
   font-weight: 500;
   cursor: pointer;
@@ -950,16 +965,19 @@ body {
 
 .settings-help-copy-btn:hover,
 .settings-help-copy-btn:focus-visible {
-  border-color: #ff69b4;
-  background: rgba(255, 105, 180, 0.22);
+  border-color: var(--accent);
+  background: rgba(243, 183, 92, 0.28);
   outline: none;
 }
 
 .field-label {
   display: block;
   margin: 0.5rem 0 0.35rem;
-  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--fg-muted);
 }
 
@@ -993,9 +1011,9 @@ body {
 .field-save-btn {
   margin-top: 0.75rem;
   padding: 0.5rem 0.875rem;
-  border: 1px solid var(--hot-pink-border);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-sm);
-  background: var(--hot-pink-soft);
+  background: var(--accent-soft);
   color: var(--accent);
   font-size: 0.8rem;
   font-weight: 500;
@@ -1004,7 +1022,7 @@ body {
 
 .field-save-btn:hover,
 .field-save-btn:focus-visible {
-  background: rgba(255, 20, 147, 0.28);
+  background: rgba(243, 183, 92, 0.34);
   outline: none;
 }
 
@@ -1034,10 +1052,10 @@ body {
   height: 2.25rem;
   margin-bottom: 0.125rem;
   padding: 0;
-  border: 1px solid rgba(255, 105, 180, 0.5);
+  border: 1px solid rgba(243, 183, 92, 0.55);
   border-radius: 0.375rem;
-  background: rgba(255, 105, 180, 0.15);
-  color: #ff69b4;
+  background: rgba(243, 183, 92, 0.2);
+  color: var(--accent);
   font-size: 1rem;
   line-height: 1;
   cursor: pointer;
@@ -1045,7 +1063,7 @@ body {
 
 .currency-swap-btn:hover:not(:disabled),
 .currency-swap-btn:focus-visible:not(:disabled) {
-  background: rgba(255, 105, 180, 0.28);
+  background: rgba(243, 183, 92, 0.34);
   outline: none;
 }
 
@@ -1107,7 +1125,7 @@ body {
 
 .twitch-ad-block-update-status {
   margin-top: 0.25rem;
-  color: #ff69b4;
+  color: var(--accent);
 }
 
 .twitch-ad-block-footer {
@@ -1128,7 +1146,7 @@ body {
 
 .twitch-ad-block-link {
   font-size: 0.72rem;
-  color: #ff69b4;
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -1224,7 +1242,7 @@ body {
 
 .apply-copilot-steps code {
   font-size: 0.72rem;
-  color: #ff69b4;
+  color: var(--accent);
 }
 
 .apply-copilot-warn {
@@ -1247,10 +1265,10 @@ body {
   flex-direction: column;
   gap: 0.45rem;
   padding: 0.55rem 0.6rem 0.6rem;
-  border: 1px solid rgba(255, 105, 180, 0.28);
+  border: 1px solid rgba(243, 183, 92, 0.34);
   border-radius: 0.375rem;
   background:
-    linear-gradient(180deg, rgba(255, 20, 147, 0.08), rgba(10, 10, 10, 0.35));
+    linear-gradient(180deg, rgba(243, 183, 92, 0.12), rgba(10, 10, 10, 0.35));
 }
 
 .videodl-cookies-status-row {
@@ -1273,7 +1291,7 @@ body {
 
 .videodl-cookies-badge-ready {
   color: #0a0a0a;
-  background: #ff69b4;
+  background: var(--accent);
 }
 
 .videodl-cookies-badge-down {
@@ -1312,7 +1330,7 @@ body {
 
 .videodl-cookies-ledger dt {
   margin: 0;
-  color: #ff69b4;
+  color: var(--accent);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }

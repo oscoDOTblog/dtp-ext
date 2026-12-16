@@ -22,6 +22,7 @@ function mountTwitchEmotesToggle(panel, showToast) {
   row.className = "branding-enable-row";
   const input = document.createElement("input");
   input.type = "checkbox";
+  input.className = "branding-enable-input";
   input.id = "twitch-emotes-enabled";
   input.disabled = true;
   const label = document.createElement("span");
@@ -69,6 +70,7 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
 
   const enableInput = document.createElement("input");
   enableInput.type = "checkbox";
+  enableInput.className = "branding-enable-input";
   enableInput.id = "twitch-ad-block-enabled";
   enableInput.disabled = true;
 
@@ -81,6 +83,7 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
   videoRow.className = "branding-enable-row";
   const videoInput = document.createElement("input");
   videoInput.type = "checkbox";
+  videoInput.className = "branding-enable-input";
   videoInput.id = "twitch-video-catalog-play";
   videoInput.disabled = true;
   const videoLabel = document.createElement("span");

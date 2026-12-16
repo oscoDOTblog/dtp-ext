@@ -66,8 +66,8 @@
 }
 
 [data-slot="toggle-group-item"][data-pressed] {
-  border-color: var(--hot-pink-border);
-  background: var(--hot-pink-soft);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 
