@@ -188,7 +188,9 @@ function renderToolList() {
 
     const icon = document.createElement("img");
     icon.className = "tool-button-icon";
-    icon.src = getToolIconPath(tool.id);
+    // "light" state: amber glyph on a charcoal disc — the golden rest look
+    // that matches the Motion Lab accent.
+    icon.src = getToolIconPath(tool.id, "light");
     icon.alt = "";
     icon.width = 22;
     icon.height = 22;
