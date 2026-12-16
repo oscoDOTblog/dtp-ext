@@ -9,6 +9,26 @@
   let chatView;
   let currentCatalog;
   let catalogRequest;
+  let nativeObserver = null;
+
+  // Names Twitch rendered as its own emote images in this chat (the alt text
+  // of its emote images). Twitch replaces native tokens with images before
+  // text reaches our renderer, so a catalog emote sharing such a name can
+  // never actually appear — the picker hides those instead of promising
+  // something it can't deliver. Grows monotonically per document.
+  const nativeNames = new Set();
+
+  function collectNativeNames(root) {
+    let added = false;
+    for (const img of root.querySelectorAll("img[src*='jtvnw.net/emoticons']")) {
+      const alt = img.getAttribute("alt");
+      if (alt && !nativeNames.has(alt)) {
+        nativeNames.add(alt);
+        added = true;
+      }
+    }
+    return added;
+  }
 
   function requestCatalog() {
     if (!catalogRequest) {
@@ -34,7 +54,7 @@
     button.type = "button";
     button.className = "dtp-7tv-launcher";
     button.textContent = "7TV";
-    button.setAttribute("aria-label", "7TV emotes");
+    button.setAttribute("aria-label", "Chat emotes");
     button.setAttribute("aria-expanded", "false");
     button.setAttribute("aria-haspopup", "dialog");
 
@@ -51,7 +71,7 @@
     header.className = "dtp-7tv-header";
     const heading = document.createElement("h2");
     heading.id = "dtp-7tv-heading";
-    heading.textContent = "7TV emotes";
+    heading.textContent = "Chat emotes";
     const close = document.createElement("button");
     close.type = "button";
     close.textContent = "Close";
@@ -65,7 +85,7 @@
     const search = document.createElement("input");
     search.type = "search";
     search.placeholder = "Search by emote name";
-    search.setAttribute("aria-label", "Search 7TV emotes");
+    search.setAttribute("aria-label", "Search chat emotes");
     search.autofocus = true;
     const status = document.createElement("p");
     status.className = "dtp-7tv-status";
@@ -127,46 +147,61 @@
     }
 
     function renderResults() {
-      if (!emotes) return;
+      // Live native-name updates only matter while the picker is open.
+      if (!emotes || !picker.matches(":popover-open")) return;
       const query = search.value.trim().toLowerCase();
       const matches = emotes.filter(({ name }) => name.toLowerCase().includes(query));
+      const shown = matches.filter((emote) => !nativeNames.has(emote.name));
       results.replaceChildren();
       results.scrollTop = 0;
-      for (const scope of ["Channel", "Global"]) {
-        const group = matches.filter((emote) => emote.scope === scope);
+      const scopeLabel = { Channel: "This channel", Global: "Global" };
+      // Channel groups first, 7TV > BetterTTV > FFZ within a scope — the
+      // same precedence the renderer resolves names with.
+      for (const [scope, source] of [
+        ["Channel", "7TV"], ["Channel", "BetterTTV"], ["Channel", "FFZ"],
+        ["Global", "7TV"], ["Global", "BetterTTV"], ["Global", "FFZ"],
+      ]) {
+        const group = shown.filter((emote) => emote.scope === scope && emote.source === source);
         if (!group.length) continue;
         const title = document.createElement("h3");
-        title.textContent = scope === "Channel" ? "This channel" : "Global";
+        title.textContent = `${scopeLabel[scope]} · ${source}`;
         const grid = document.createElement("div");
         grid.className = "dtp-7tv-grid";
-        for (const [index, { name, imageUrl }] of group.entries()) {
+        for (const [index, emote] of group.entries()) {
           const option = document.createElement("button");
           option.type = "button";
-          option.dataset.dtpEmoteName = name;
-          option.title = name;
+          option.dataset.dtpEmoteName = emote.name;
+          option.title = `${emote.name} · ${emote.source}`;
           const image = document.createElement("img");
           image.alt = "";
-          image.src = imageUrl;
+          image.src = emote.imageUrl;
           image.loading = index < 12 ? "eager" : "lazy";
           image.decoding = "async";
           image.referrerPolicy = "no-referrer";
           const label = document.createElement("span");
-          label.textContent = name;
+          label.textContent = emote.name;
           option.append(image, label);
           grid.append(option);
         }
         results.append(title, grid);
       }
-      status.textContent = matches.length
-        ? `${matches.length} ${matches.length === 1 ? "emote" : "emotes"}${partial ? " · Some emotes couldn’t load" : ""}`
-        : "No matching emotes.";
+      const suppressed = matches.length - shown.length;
+      if (shown.length) {
+        status.textContent = `${shown.length} ${shown.length === 1 ? "emote" : "emotes"}${partial ? " · Some emotes couldn’t load" : ""}`;
+      } else if (suppressed) {
+        status.textContent = suppressed === 1
+          ? "1 matching emote hidden — Twitch renders that name natively."
+          : `${suppressed} matching emotes hidden — Twitch renders those names natively.`;
+      } else {
+        status.textContent = "No matching emotes.";
+      }
     }
 
     async function loadEmotes() {
       const id = ++loadId;
       emotes = null;
       results.replaceChildren();
-      status.textContent = "Loading 7TV emotes…";
+      status.textContent = "Loading chat emotes…";
       try {
         const response = await requestCatalog();
         if (id !== loadId || signal.aborted) return;
@@ -175,7 +210,7 @@
         renderResults();
       } catch {
         if (id === loadId && !signal.aborted) {
-          status.textContent = "Couldn’t load 7TV emotes. Reopen the picker to retry.";
+          status.textContent = "Couldn’t load emotes. Reopen the picker to retry.";
         }
       }
     }
@@ -234,6 +269,7 @@
     document.body.append(picker);
     return {
       editor, sendButton, button,
+      refresh: renderResults,
       remove() {
         controller.abort();
         button.remove();
@@ -247,6 +283,8 @@
       pathname = location.pathname;
       pickerView?.remove();
       chatView?.remove();
+      nativeObserver?.disconnect();
+      nativeObserver = null;
       pickerView = null;
       chatView = null;
       currentCatalog = null;
@@ -255,9 +293,17 @@
 
     if (!chatView?.container.isConnected) {
       chatView?.remove();
+      nativeObserver?.disconnect();
+      nativeObserver = null;
       const container = document.querySelector(chatFeedSelector);
       chatView = container ? globalThis.DtpTwitchEmoteChat.mount(container) : null;
       if (chatView) {
+        collectNativeNames(container);
+        nativeObserver = new MutationObserver(() => {
+          if (!collectNativeNames(container)) return;
+          pickerView?.refresh?.();
+        });
+        nativeObserver.observe(container, { childList: true, subtree: true });
         if (currentCatalog) chatView.setEmotes(currentCatalog.emotes);
         // Leave messages as text if the API is down. Opening the picker also
         // requests the catalog, so it can retry without reloading the page.

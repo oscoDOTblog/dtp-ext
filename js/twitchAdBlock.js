@@ -26,12 +26,12 @@ function mountTwitchEmotesToggle(panel, showToast) {
   input.id = "twitch-emotes-enabled";
   input.disabled = true;
   const label = document.createElement("span");
-  label.textContent = "Enable 7TV emotes";
+  label.textContent = "Enable chat emotes";
   row.append(input, label);
 
   const description = document.createElement("p");
   description.className = "tool-form-desc";
-  description.textContent = "Show global and channel 7TV emotes in Twitch chat and add a picker beside Chat.";
+  description.textContent = "Show 7TV, BetterTTV, and FFZ emotes in Twitch chat and add a picker beside Chat.";
   panel.append(row, description);
 
   input.addEventListener("change", async () => {
@@ -39,7 +39,7 @@ function mountTwitchEmotesToggle(panel, showToast) {
     input.disabled = true;
     try {
       input.checked = await syncTwitchSetting("dtp-twitch-emotes-sync", enabled);
-      showToast("7TV setting saved. Reload open Twitch chats.");
+      showToast("Chat emotes setting saved. Reload open Twitch chats.");
     } catch (err) {
       input.checked = await getTwitchEmotesEnabled().catch(() => !enabled);
       showToast(err.message, true);
@@ -52,7 +52,7 @@ function mountTwitchEmotesToggle(panel, showToast) {
     input.checked = enabled;
     input.disabled = false;
   }).catch(() => {
-    description.textContent = "Could not load the 7TV setting. Reopen the popup to retry.";
+    description.textContent = "Could not load the chat emotes setting. Reopen the popup to retry.";
   });
 }
 

@@ -8,7 +8,7 @@
   function createEmoteLayer(emote, separator) {
     const layer = document.createElement("span");
     layer.className = "dtp-7tv-chat-layer";
-    layer.title = `${emote.name} · 7TV`;
+    layer.title = `${emote.name} · ${emote.source ?? "7TV"}`;
 
     // Keep the original name in the accessibility tree and in copied chat text.
     const code = document.createElement("span");
