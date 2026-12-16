@@ -93,13 +93,16 @@
       if (lastPlayerState === 1 || lastPlayerState === 3) return stopPlayPolling();
       win.postMessage(JSON.stringify({ event: "listening", id: "dtp", channel: "widget" }), "*");
       win.postMessage(JSON.stringify({ event: "command", func: "getPlayerState", args: [] }), "*");
-      win.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
-      win.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+      kickPlayback(token); // mute+playVideo only while playback hasn't started
     }, 1500);
   }
 
   function kickPlayback(token) {
     if (token !== kickToken) return;
+    // Never touch a playing player: re-sending mute would silence a video
+    // the user unmuted. The mute command is only needed to unlock autoplay
+    // before playback starts.
+    if (lastPlayerState === 1 || lastPlayerState === 3) return;
     const win = picker?.contentWindow;
     if (!win || !picker.src.includes("youtube.com/embed/")) return;
     win.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
