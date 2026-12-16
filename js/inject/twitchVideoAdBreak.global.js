@@ -6,6 +6,8 @@
   let overlay;
   let picker;
   let closeBtn;
+  let hideBtn;
+  let showBtn;
   let index = 0;
   let active = false;
   let forced = null; // seconds while a preview break forced from the popup is up
@@ -165,10 +167,15 @@
         ".dtp-ad-break-video{position:absolute;inset:0;z-index:2147483646;background:#000;overflow:hidden}",
         ".dtp-ad-break-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
         ".dtp-ad-break-panel{position:absolute;top:64px;left:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(420px,calc(100% - 24px));color:#efeff1;text-align:left;font:12px/1.5 system-ui;background:rgba(0,0,0,.7);padding:10px 12px;border-radius:8px}",
+        ".dtp-ad-break-panel[hidden]{display:none}",
         ".dtp-ad-break-panel a{color:#bf94ff}",
-        ".dtp-ad-break-close{background:rgba(255,255,255,.08);color:#efeff1;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 12px;font:12px/1.4 system-ui;cursor:pointer}",
-        ".dtp-ad-break-close:hover{background:rgba(255,255,255,.15)}",
-        ".dtp-ad-break-close:hover{background:rgba(255,255,255,.15)}",
+        ".dtp-ad-break-close,.dtp-ad-break-hide{background:rgba(255,255,255,.08);color:#efeff1;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 12px;font:12px/1.4 system-ui;cursor:pointer}",
+        ".dtp-ad-break-close:hover,.dtp-ad-break-hide:hover{background:rgba(255,255,255,.15)}",
+        ".dtp-ad-break-actions{display:flex;gap:6px}",
+        // Collapsed state: while the info panel is hidden, this chip is the
+        // only control left on the overlay.
+        ".dtp-ad-break-show{position:absolute;top:64px;left:12px;z-index:1;background:rgba(0,0,0,.7);color:#efeff1;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 12px;font:12px/1.4 system-ui;cursor:pointer}",
+        ".dtp-ad-break-show:hover{background:rgba(255,255,255,.15)}",
       ].join(""),
     }));
   }
@@ -192,8 +199,21 @@
     closeBtn.textContent = "✕ Stop";
     closeBtn.setAttribute("aria-label", "Stop the ad-break video");
     closeBtn.addEventListener("click", userQuit);
-    overlay.appendChild(closeBtn);
+    hideBtn = document.createElement("button");
+    hideBtn.type = "button";
+    hideBtn.className = "dtp-ad-break-hide";
+    hideBtn.textContent = "Hide";
+    hideBtn.setAttribute("aria-label", "Hide the ad-break info panel");
+    hideBtn.addEventListener("click", hidePanel);
+    showBtn = document.createElement("button");
+    showBtn.type = "button";
+    showBtn.className = "dtp-ad-break-show";
+    showBtn.textContent = "Show";
+    showBtn.setAttribute("aria-label", "Show the ad-break info panel");
+    showBtn.hidden = true;
+    showBtn.addEventListener("click", showPanel);
     overlay.appendChild(picker);
+    overlay.appendChild(showBtn);
     if (getComputedStyle(container).position === "static") {
       container.style.position = "relative";
     }
@@ -226,6 +246,22 @@
     if (el) el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
   }
 
+  // Collapse the info panel (explanation, link, countdown, buttons) while
+  // the video keeps covering the break: only the Show chip remains. The
+  // countdown keeps ticking while hidden because the panel stays in the DOM.
+  function hidePanel() {
+    if (!active) return;
+    const panel = overlay?.querySelector(".dtp-ad-break-panel");
+    if (panel) panel.hidden = true;
+    if (showBtn) showBtn.hidden = false;
+  }
+
+  function showPanel() {
+    const panel = overlay?.querySelector(".dtp-ad-break-panel");
+    if (panel) panel.hidden = false;
+    if (showBtn) showBtn.hidden = true;
+  }
+
   function showOverlay(video, seconds) {
     const timer = document.createElement("div");
     timer.className = "dtp-ad-break-timer";
@@ -235,18 +271,24 @@
       " left",
     );
     // Info panel sits in the overlay's top-left corner: break message, link,
-    // live countdown, and the ✕ Stop button right beneath it.
+    // live countdown, and Hide + ✕ Stop beneath it.
+    const actions = document.createElement("div");
+    actions.className = "dtp-ad-break-actions";
+    actions.append(hideBtn, closeBtn);
     const panel = document.createElement("div");
     panel.className = "dtp-ad-break-panel";
     panel.replaceChildren(
       "Playing a random video from your saved catalog until the stream resumes.",
       Object.assign(document.createElement("a"), { href: `https://www.youtube.com/watch?v=${video.id}&t=${video.start}s`, target: "_blank", rel: "noopener", textContent: "Open on YouTube" }),
       timer,
-      closeBtn,
+      actions,
     );
     // replaceChildren detaches the picker; re-append and reveal it here so
-    // the video actually plays.
-    overlay.replaceChildren(panel, picker);
+    // the video actually plays. A fresh break always starts with the panel
+    // visible, even if the previous one was collapsed.
+    overlay.replaceChildren(panel, picker, showBtn);
+    panel.hidden = false;
+    showBtn.hidden = true;
     const url = `https://www.youtube.com/embed/${video.id}?start=${video.start}&autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
     picker.hidden = false;
     if (document.hidden) {
