@@ -62,6 +62,80 @@
     return { ...entry, start };
   }
 
+  // Belt and braces for autoplay: mute=1&autoplay=1 in the embed URL usually
+  // suffices, but the IFrame API mute+playVideo commands make muted autoplay
+  // reliable even when the URL params are ignored. The player isn't ready
+  // until YouTube posts onReady, so kick on that event plus timed fallbacks.
+  // Kicks are invalidated by hideOverlay so they never restart a video that
+  // was already dismissed.
+  let kickToken = 0;
+  let lastPlayerState = null; // last playerState reported by the embed's API
+  let playPoller = null;
+
+  function stopPlayPolling() {
+    if (playPoller) {
+      clearInterval(playPoller);
+      playPoller = null;
+    }
+  }
+
+  // Keep nudging the embed until it actually plays: browsers refuse
+  // autoplay for unfocused/hidden documents and the player API only wakes
+  // up some time after load, so a single kick isn't enough. Polls the
+  // player state and re-sends mute+playVideo until it is playing.
+  function startPlayPolling(token) {
+    stopPlayPolling();
+    let attempts = 0;
+    playPoller = setInterval(() => {
+      if (token !== kickToken || ++attempts > 45) return stopPlayPolling();
+      const win = picker?.contentWindow;
+      if (!win || !picker.src.includes("youtube.com/embed/")) return stopPlayPolling();
+      if (lastPlayerState === 1 || lastPlayerState === 3) return stopPlayPolling();
+      win.postMessage(JSON.stringify({ event: "listening", id: "dtp", channel: "widget" }), "*");
+      win.postMessage(JSON.stringify({ event: "command", func: "getPlayerState", args: [] }), "*");
+      win.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
+      win.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+    }, 1500);
+  }
+
+  function kickPlayback(token) {
+    if (token !== kickToken) return;
+    const win = picker?.contentWindow;
+    if (!win || !picker.src.includes("youtube.com/embed/")) return;
+    win.postMessage(JSON.stringify({ event: "command", func: "mute", args: [] }), "*");
+    win.postMessage(JSON.stringify({ event: "command", func: "playVideo", args: [] }), "*");
+  }
+
+  const apiListener = (event) => {
+    if (event.origin !== "https://www.youtube.com") return;
+    if (event.source !== picker?.contentWindow) return;
+    let data; try { data = JSON.parse(event.data); } catch { return; }
+    if (data?.event === "onReady") kickPlayback(kickToken);
+    const state = data?.info?.playerState;
+    if (typeof state === "number") lastPlayerState = state;
+  };
+  window.addEventListener("message", apiListener);
+
+  // Browsers refuse autoplay in hidden documents — and the denial is sticky
+  // for the iframe's lifetime. Clicking the popup hides this tab, so the
+  // embed must NOT load until the tab is visible again; load it on
+  // visibilitychange and kick playback once the YouTube API reports ready.
+  let pendingVideoUrl = null;
+
+  const visibilityKick = () => {
+    if (document.hidden || !active) return;
+    if (pendingVideoUrl) {
+      picker.src = pendingVideoUrl;
+      pendingVideoUrl = null;
+      startPlayPolling(++kickToken);
+    } else {
+      kickPlayback(kickToken);
+      startPlayPolling(kickToken);
+    }
+  };
+  document.addEventListener("visibilitychange", visibilityKick);
+  window.addEventListener("focus", visibilityKick);
+
   // Overtake only the stream player: the overlay lives inside Twitch's
   // player container, so chat and navigation stay visible. Top frames only —
   // embeds run their own top frame and would otherwise double up.
@@ -87,7 +161,7 @@
       textContent: [
         ".dtp-ad-break-video{position:absolute;inset:0;z-index:2147483646;background:#000;overflow:hidden}",
         ".dtp-ad-break-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}",
-        ".dtp-ad-break-panel{position:absolute;top:12px;left:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(420px,calc(100% - 24px));color:#efeff1;text-align:left;font:12px/1.5 system-ui;background:rgba(0,0,0,.7);padding:10px 12px;border-radius:8px}",
+        ".dtp-ad-break-panel{position:absolute;top:64px;left:12px;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(420px,calc(100% - 24px));color:#efeff1;text-align:left;font:12px/1.5 system-ui;background:rgba(0,0,0,.7);padding:10px 12px;border-radius:8px}",
         ".dtp-ad-break-panel a{color:#bf94ff}",
         ".dtp-ad-break-close{background:rgba(255,255,255,.08);color:#efeff1;border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:4px 12px;font:12px/1.4 system-ui;cursor:pointer}",
         ".dtp-ad-break-close:hover{background:rgba(255,255,255,.15)}",
@@ -170,8 +244,16 @@
     // replaceChildren detaches the picker; re-append and reveal it here so
     // the video actually plays.
     overlay.replaceChildren(panel, picker);
-    picker.src = `https://www.youtube.com/embed/${video.id}?start=${video.start}&autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
+    const url = `https://www.youtube.com/embed/${video.id}?start=${video.start}&autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&modestbranding=1&enablejsapi=1`;
     picker.hidden = false;
+    if (document.hidden) {
+      // Tab is in the background (e.g. the popup is open): defer the load,
+      // visibilityKick starts it when the tab is visible again.
+      pendingVideoUrl = url;
+    } else {
+      picker.src = url;
+      startPlayPolling(++kickToken);
+    }
     overlay.hidden = false;
     active = true;
     shown = { video, seconds, endsAt: Date.now() + seconds * 1000 };
@@ -179,6 +261,9 @@
   }
 
   function hideOverlay() {
+    kickToken++; // invalidate pending autoplay kicks
+    stopPlayPolling();
+    pendingVideoUrl = null;
     picker.src = "about:blank";
     picker.hidden = true;
     overlay.replaceChildren();
@@ -211,6 +296,14 @@
     // (real or forced) is still active.
     if (shown && (!overlay || !overlay.isConnected)) {
       if (mount()) showOverlay(shown.video, shown.seconds);
+    }
+    // Event-independent safety net: flush a deferred embed load as soon as
+    // the document is visible (visibilitychange can be missed across
+    // focus quirks).
+    if (active && pendingVideoUrl && !document.hidden) {
+      picker.src = pendingVideoUrl;
+      pendingVideoUrl = null;
+      startPlayPolling(++kickToken);
     }
     updateCountdown();
     observeSignals();

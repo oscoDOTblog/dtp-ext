@@ -5209,7 +5209,8 @@
                 // clean backup stream.
                 try {
                     (window.DtpTwitchAdBreakSignals || (window.DtpTwitchAdBreakSignals = []))
-                        .push({ allBackupsAdLaden: data.allBackupsAdLaden,
+                        .push({ hasAds: true,
+                                allBackupsAdLaden: data.allBackupsAdLaden,
                                 isStrippingAdSegments: data.isStrippingAdSegments, at: Date.now() });
                 } catch {}
             } else {
