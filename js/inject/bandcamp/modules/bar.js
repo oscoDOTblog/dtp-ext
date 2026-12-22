@@ -1,5 +1,5 @@
 /**
- * Shared dtp-tunes-style bottom player bar for dtp-os Bandcamp backends
+ * Shared dtp-tunes-style bottom player bar for dtp-ext Bandcamp backends
  * (artist discography pages + release/album/track pages).
  *
  * Click-only: keyboard shortcuts are owned by each backend's context

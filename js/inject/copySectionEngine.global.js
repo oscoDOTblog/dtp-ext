@@ -1,5 +1,5 @@
 /**
- * dtp-os copy section — extracts a page region as Markdown or plain text.
+ * dtp-ext copy section — extracts a page region as Markdown or plain text.
  *
  * Two entry points share one extractor:
  *   - context menu, which acts on the element tracked by the last `contextmenu` event

@@ -1,5 +1,5 @@
 /**
- * coss-aligned Field primitives for vanilla DOM (dtp-os has no React/coss runtime).
+ * coss-aligned Field primitives for vanilla DOM (dtp-ext has no React/coss runtime).
  * Mirrors @coss/field composition: Field > FieldLabel + control + FieldDescription.
  */
 

@@ -1,6 +1,6 @@
 ---
-name: dtp-os waifu tools
-overview: Port the three waifuDOTbond utilities (YouTube uploads playlist, video downloader, Cloudflare docker converter) into the dtp-os toolbar popup as vanilla JS tools, reusing waifu’s pure logic and the sway-sls Lambda API with new manifest host permissions.
+name: dtp-ext waifu tools
+overview: Port the three waifuDOTbond utilities (YouTube uploads playlist, video downloader, Cloudflare docker converter) into the dtp-ext toolbar popup as vanilla JS tools, reusing waifu’s pure logic and the sway-sls Lambda API with new manifest host permissions.
 todos:
   - id: libs
     content: Add js/lib/youtubeChannelPlaylist.js, videodlClient.js, config.js (copy from waifu)
@@ -23,11 +23,11 @@ todos:
 isProject: false
 ---
 
-# Add waifuDOTbond tools to dtp-os popup
+# Add waifuDOTbond tools to dtp-ext popup
 
 ## Context
 
-[dtp-os](file:///Users/argo/Code/dtp/dtp-os) already has a popup tool shell ([`popup.js`](file:///Users/argo/Code/dtp/dtp-os/js/popup.js), [`toolSettings.js`](file:///Users/argo/Code/dtp/dtp-os/js/toolSettings.js)) with **Emojis** implemented via `mountEmojisTool()`. [waifuDOTbond](file:///Users/argo/Code/atos/waifuDOTbond) registers the three target tools in [`src/lib/toolsRegistry.js`](file:///Users/argo/Code/atos/waifuDOTbond/src/lib/toolsRegistry.js):
+[dtp-ext](file:///Users/argo/Code/dtp/dtp-os) already has a popup tool shell ([`popup.js`](file:///Users/argo/Code/dtp/dtp-os/js/popup.js), [`toolSettings.js`](file:///Users/argo/Code/dtp/dtp-os/js/toolSettings.js)) with **Emojis** implemented via `mountEmojisTool()`. [waifuDOTbond](file:///Users/argo/Code/atos/waifuDOTbond) registers the three target tools in [`src/lib/toolsRegistry.js`](file:///Users/argo/Code/atos/waifuDOTbond/src/lib/toolsRegistry.js):
 
 | waifu tool | Logic | UI complexity |
 |------------|-------|----------------|
@@ -130,7 +130,7 @@ No new npm dependencies; no TypeScript.
 
 - Colors tool implementation
 - Configurable API URL UI (hardcode waifu default; can add storage override later)
-- Sharing code via a monorepo package between waifu and dtp-os
+- Sharing code via a monorepo package between waifu and dtp-ext
 - Automated tests (repo has none today)
 
 ## Manual test plan

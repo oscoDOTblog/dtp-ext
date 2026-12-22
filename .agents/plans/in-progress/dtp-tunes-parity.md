@@ -1,6 +1,6 @@
 # dtp-tunes styling parity
 
-dtp-os UI that mimics [dtp-tunes](../dtp-tunes) (the Bandcamp Streamer player
+dtp-ext UI that mimics [dtp-tunes](../dtp-tunes) (the Bandcamp Streamer player
 bar, its download/queue panels, and themed collection player) is audited here
 against dtp-tunes' actual implementation:
 
@@ -14,7 +14,7 @@ Audit date: 2026-11-27. The in-page implementation lives in
 
 ## Token mapping
 
-| dtp-tunes | dtp-os (scoped to `#dtp-player-bar`) | Notes |
+| dtp-tunes | dtp-ext (scoped to `#dtp-player-bar`) | Notes |
 |---|---|---|
 | `--color-bg-elevated` `#121214` | `--bar-bg` | identical |
 | `--color-bg-elevated-2` `#181819` | (unused in bar) | dtp-tunes queue *page* uses it; our floating queue keeps `--bar-bg` |
@@ -25,7 +25,7 @@ Audit date: 2026-11-27. The in-page implementation lives in
 | `--color-fg-muted` `#6b6b73` | `--bar-faint` | identical |
 | `--color-accent` (+ hover/muted/soft) | `--dtp-accent` only | see gaps below |
 | `--color-slider-fill` `#ffffff` | `--dtp-slider-fill` `#ffffff` | added in this audit; light theme flips to `#17161a` |
-| light theme via `prefers-color-scheme` | `html[data-dtp-player-theme="light"]` (user toggle) | intentional: dtp-os is a persistent setting |
+| light theme via `prefers-color-scheme` | `html[data-dtp-player-theme="light"]` (user toggle) | intentional: dtp-ext is a persistent setting |
 
 ## Gaps found → resolution
 

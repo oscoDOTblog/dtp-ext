@@ -1,5 +1,5 @@
 /**
- * coss-aligned Switch for vanilla DOM (dtp-os has no React/coss runtime).
+ * coss-aligned Switch for vanilla DOM (dtp-ext has no React/coss runtime).
  * Mirrors @coss/switch: a role="switch" button with a thumb, using Base UI's
  * data-checked / data-unchecked attributes for styling.
  *

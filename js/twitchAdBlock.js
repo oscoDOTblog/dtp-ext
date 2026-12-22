@@ -277,7 +277,7 @@ export function mountTwitchAdBlockTool(container, { showToast }) {
         updateStatusEl.replaceChildren(
           "Upstream update available: ",
           releaseLink,
-          ". Update dtp-os when it ships this version."
+          ". Update dtp-ext when it ships this version."
         );
         updateStatusEl.hidden = false;
         showToast(`Update available: ${result.latest}`);

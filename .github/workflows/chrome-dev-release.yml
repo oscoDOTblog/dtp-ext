@@ -25,7 +25,7 @@ concurrency:
 jobs:
   release:
     # Forks have no store secrets; don't run there.
-    if: github.repository == 'oscoDOTblog/dtp-os'
+    if: github.repository == 'oscoDOTblog/dtp-ext'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -61,7 +61,7 @@ jobs:
       - name: Build Chrome zip
         run: |
           npx --yes "web-ext@${WEB_EXT_VERSION}" build \
-            --filename "dtp-os-chrome-${{ steps.version.outputs.version }}.zip" \
+            --filename "dtp-ext-chrome-${{ steps.version.outputs.version }}.zip" \
             --overwrite-dest
 
       # chrome-webstore-upload-cli v4: bare invocation uploads the zip and
@@ -81,4 +81,4 @@ jobs:
             exit 1
           fi
           npx --yes "chrome-webstore-upload-cli@${CWS_CLI_VERSION}" \
-            --source "web-ext-artifacts/dtp-os-chrome-${{ steps.version.outputs.version }}.zip"
+            --source "web-ext-artifacts/dtp-ext-chrome-${{ steps.version.outputs.version }}.zip"

@@ -1,6 +1,6 @@
 ---
 name: Points Conversion Tool
-overview: Add an offline "Points Conversion" popup tool to dtp-os that estimates flight miles in rough USD using bundled US-airline cents-per-mile (CPP) benchmarks — no API required.
+overview: Add an offline "Points Conversion" popup tool to dtp-ext that estimates flight miles in rough USD using bundled US-airline cents-per-mile (CPP) benchmarks — no API required.
 todos:
   - id: points-tool-id
     content: Add POINTS_CONVERTER to js/toolSettings.js
@@ -23,9 +23,9 @@ todos:
 isProject: false
 ---
 
-# Points Conversion Tool for dtp-os
+# Points Conversion Tool for dtp-ext
 
-Yes — this is a good fit for dtp-os, and **static values are the right approach**.
+Yes — this is a good fit for dtp-ext, and **static values are the right approach**.
 
 There is no reliable free API for airline-mile USD value. Airlines do not publish official valuations; sites like TPG and Upgraded Points maintain **editorial CPP tables** updated manually (roughly monthly). For a quick browser-popup utility, a bundled benchmark table is standard, works offline, and needs no `host_permissions`.
 

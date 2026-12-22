@@ -10,8 +10,8 @@ import { initReleasePage } from './modules/release.js';
   * BANDCAMP STREAMER      *
   * by A Flow of Code      *
   * github.com/aflowofcode *
-  * vendored into dtp-os   *
-  * (artist pages: dtp-os  *
+  * vendored into dtp-ext  *
+  * (artist pages: dtp-ext *
   * addition, see          *
   * modules/artist.js)     *
   **************************/
@@ -32,7 +32,7 @@ import { initReleasePage } from './modules/release.js';
 
   // band album index (.../music) -> gplayerviews == [] and other players are undefined
   // Artist/label discography pages expose no Bandcamp player object, so they get
-  // the custom dtp-os artist player instead (no upstream equivalent).
+  // the custom dtp-ext artist player instead (no upstream equivalent).
   if (!bcplayer && !colplayer && !albumplayer) {
     initArtistPage(window, document);
     return;

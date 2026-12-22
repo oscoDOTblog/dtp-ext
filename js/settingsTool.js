@@ -159,7 +159,7 @@ function createBrandingForm({ setStatus, onSaved, ids }) {
   appNameInput.id = ids.appName;
   appNameInput.className = "field-input";
   appNameInput.maxLength = 48;
-  appNameInput.placeholder = "dtp-os";
+  appNameInput.placeholder = "dtp-ext";
 
   const greetingsLabelRow = document.createElement("div");
   greetingsLabelRow.className = "field-label-row";

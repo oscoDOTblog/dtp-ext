@@ -1,6 +1,6 @@
 ---
 name: TwitchAdBlock Tool
-overview: Add a TwitchAdBlock tool to dtp-os that toggles on/off from the popup tool panel. When enabled, dynamically registers a MAIN-world `document_start` content script on Twitch domains, adapted from the MIT-licensed vaft script in the actively maintained ryanbr/TwitchAdSolutions fork.
+overview: Add a TwitchAdBlock tool to dtp-ext that toggles on/off from the popup tool panel. When enabled, dynamically registers a MAIN-world `document_start` content script on Twitch domains, adapted from the MIT-licensed vaft script in the actively maintained ryanbr/TwitchAdSolutions fork.
 todos:
   - id: vendor-vaft
     content: Vendor vaft/vaft.user.js from ryanbr/TwitchAdSolutions@v68.4.0 into js/inject/twitchAdBlockEngine.global.js with MIT attribution and pinned version comment
@@ -35,7 +35,7 @@ todos:
 isProject: false
 ---
 
-# TwitchAdBlock Tool — dtp-os Implementation Plan
+# TwitchAdBlock Tool — dtp-ext Implementation Plan
 
 ## Problem and constraints
 
@@ -50,7 +50,7 @@ Twitch in-stream ads use **Server-Side Ad Insertion (SSAI)**: ads are stitched i
 **Important caveats to surface in the UI:**
 - Twitch may change ad delivery; updates require re-vendoring from [ryanbr/TwitchAdSolutions releases](https://github.com/ryanbr/TwitchAdSolutions/releases)
 - Users must **refresh open Twitch tabs** after toggling (worker hooks only run at page load)
-- This is a new class of feature for dtp-os: **persistent, always-on** behavior when enabled (unlike Form Inject which runs on click)
+- This is a new class of feature for dtp-ext: **persistent, always-on** behavior when enabled (unlike Form Inject which runs on click)
 
 ---
 
@@ -132,11 +132,11 @@ Use the **userscript** variant (`vaft.user.js`), not `vaft-ublock-origin.js` —
 Adaptation steps:
 - Copy into `js/inject/twitchAdBlockEngine.global.js`
 - Remove userscript metadata block (`// ==UserScript==` …)
-- Prepend a dtp-os header comment with upstream URL, release tag, and MIT attribution
+- Prepend a dtp-ext header comment with upstream URL, release tag, and MIT attribution
 - No functional changes for v1 — ship vaft as-is to maximize compatibility
 - Bump constants in `twitchAdBlockMeta.js` whenever you re-vendor (see §6 below)
 
-**Note:** vaft supports runtime `localStorage` config (e.g. `twitchAdSolutions_hideAdOverlay`, `twitchAdSolutions_playerType`) documented in the [ryanbr README](https://github.com/ryanbr/TwitchAdSolutions#configuration). v1 does not expose these in the dtp-os UI — users can set them in the Twitch tab console if needed. Optional v2: surface common options in the tool panel.
+**Note:** vaft supports runtime `localStorage` config (e.g. `twitchAdSolutions_hideAdOverlay`, `twitchAdSolutions_playerType`) documented in the [ryanbr README](https://github.com/ryanbr/TwitchAdSolutions#configuration). v1 does not expose these in the dtp-ext UI — users can set them in the Twitch tab console if needed. Optional v2: surface common options in the tool panel.
 
 ### 2. Dynamic content script registration
 

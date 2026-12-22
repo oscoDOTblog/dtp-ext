@@ -228,7 +228,7 @@
     navigateTo(set?.[key]?.watchEndpoint);
   }
 
-  // dtp-os panel
+  // dtp-ext panel
 
   const loopIcon = "m17 2 4 4-4 4 M3 11v-1a4 4 0 0 1 4-4h14 M7 22l-4-4 4-4 M21 13v1a4 4 0 0 1-4 4H3";
   const icons = {
@@ -341,7 +341,7 @@
       reconcile();
     });
     const native = button("youtube", "Show YouTube playlist controls", () => showNative(), "dtp-yt-native");
-    const restore = button("playlist", "Back to dtp-os playlist", () => {
+    const restore = button("playlist", "Back to dtp-ext playlist", () => {
       nativeViewRoute = null;
       reconcile();
       title.focus();
@@ -495,7 +495,7 @@
     } catch (error) {
       setReverse(active.list, false);
       removeView();
-      console.warn("dtp-os could not update the YouTube playlist.", error);
+      console.warn("dtp-ext could not update the YouTube playlist.", error);
     }
   }
 

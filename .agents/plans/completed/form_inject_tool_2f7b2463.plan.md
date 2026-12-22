@@ -1,6 +1,6 @@
 ---
 name: Form Inject Tool
-overview: Add a new "Form Inject" tool to the dtp-os Chrome extension that scans forms on the active tab, fills fields with mock data (built-in Wendy intake preset, user-configured defaults, or generic heuristics), and works with React controlled inputs. Fill-only — no auto-submit.
+overview: Add a new "Form Inject" tool to the dtp-ext Chrome extension that scans forms on the active tab, fills fields with mock data (built-in Wendy intake preset, user-configured defaults, or generic heuristics), and works with React controlled inputs. Fill-only — no auto-submit.
 todos:
   - id: manifest-permissions
     content: Add scripting + activeTab to manifest.json
@@ -27,12 +27,12 @@ todos:
     content: Fix missing const errors = {} in clients-wendy-c intakeValidation.js
     status: completed
   - id: docs
-    content: Update dtp-os architecture.md + optional EMAIL.md Form Inject note
+    content: Update dtp-ext architecture.md + optional EMAIL.md Form Inject note
     status: completed
 isProject: false
 ---
 
-# Form Inject — dtp-os × clients-wendy-c
+# Form Inject — dtp-ext × clients-wendy-c
 
 ## Answer: dynamic form reading
 
@@ -147,7 +147,7 @@ Follow existing `.tool-form-panel` patterns (like `[js/cloudflareDocker.js](file
 
 ## clients-wendy-c collab (minimal)
 
-Primary work is in **dtp-os** — no Wendy code changes required for v1 because fields already have stable `name` attributes and ids (`intake-name`, etc.).
+Primary work is in **dtp-ext** — no Wendy code changes required for v1 because fields already have stable `name` attributes and ids (`intake-name`, etc.).
 
 Optional small Wendy-side improvements (can be a follow-up):
 
@@ -161,7 +161,7 @@ Optional small Wendy-side improvements (can be a follow-up):
 
 ### `formInjectRunner.js` (injected script)
 
-Because dtp-os has **no build step**, the runner is a standalone IIFE (or imports engine via `"type": "module"` in `executeScript` — Chrome MV3 supports `files: ["js/lib/formInjectEngine.js", "js/content/formInjectRunner.js"]` with module type). Prefer **two-file module injection** to avoid duplicating engine logic.
+Because dtp-ext has **no build step**, the runner is a standalone IIFE (or imports engine via `"type": "module"` in `executeScript` — Chrome MV3 supports `files: ["js/lib/formInjectEngine.js", "js/content/formInjectRunner.js"]` with module type). Prefer **two-file module injection** to avoid duplicating engine logic.
 
 ```js
 // popup → tab
@@ -203,7 +203,7 @@ function setFieldValue(el, value) {
 
 1. Reload extension in `chrome://extensions`
 2. Run Wendy site: `npm run dev` → open `http://localhost:3000/contact`
-3. Open dtp-os popup → Form Inject → **Scan** → expect 7 fields listed
+3. Open dtp-ext popup → Form Inject → **Scan** → expect 7 fields listed
 4. **Fill form** → all fields populated, React state updated (type in a field to confirm it doesn't snap back)
 5. Manually submit → SES receives email with test data (if env configured)
 6. Edit custom defaults JSON → Save → Fill again → custom values override preset

@@ -1,6 +1,6 @@
-# dtp-os architecture
+# dtp-ext architecture
 
-dtp-os is a **Manifest V3 browser extension** that replaces the browser’s default new tab page with a full-viewport page embedding an external web app. The repo lives under [oscoDOTblog/dtp-os](https://github.com/oscoDOTblog/dtp-os) and is derived from [buildspace/buildspace-os](https://github.com/buildspace/buildspace-os), with a background-script fix for Opera and other Chromium browsers that use a shared start page URL.
+dtp-ext is a **Manifest V3 browser extension** that replaces the browser’s default new tab page with a full-viewport page embedding an external web app. The repo lives under [oscoDOTblog/dtp-ext](https://github.com/oscoDOTblog/dtp-ext) and is derived from [buildspace/buildspace-os](https://github.com/buildspace/buildspace-os), with a background-script fix for Opera and other Chromium browsers that use a shared start page URL.
 
 End-user install steps remain in the root [README.md](../README.md). This document describes how the extension works internally and how to customize or maintain it.
 
@@ -42,7 +42,7 @@ flowchart LR
 |-------------|-----------|--------|
 | Open a new tab (typical Chrome/Edge) | `tab_override.html` + `js/newtab.js` | Embed or wallpaper UI per saved `displayMode` |
 | Click toolbar icon | `popup.html` + `js/popup.js` | Tool launcher list; pick a tool to open its panel |
-| Right-click a page | `js/inject/copySectionEngine.global.js` via `background.js` | dtp-os menu copies the clicked section, main content, or whole page |
+| Right-click a page | `js/inject/copySectionEngine.global.js` via `background.js` | dtp-ext menu copies the clicked section, main content, or whole page |
 | Click the floating page button | `js/inject/copySectionEngine.global.js` | Copies main content in one click |
 | Wallpaper mode, images saved | `pickRandomWallpaperId()` on load | Random full-viewport background |
 | New tab via shared start page (`chrome://startpageshared/…`) | `background.js` listens and redirects | Same `tab_override.html` experience |
@@ -52,7 +52,7 @@ User guide for wallpapers: [wallpapers.md](./wallpapers.md).
 ## Repository layout
 
 ```
-dtp-os/
+dtp-ext/
 ├── manifest.json       # Extension metadata, permissions, new-tab override, toolbar popup
 ├── background.js       # Service worker: shared-start-page redirect
 ├── popup.html          # Toolbar popup shell (tool launcher + tool panels)
@@ -107,7 +107,7 @@ dtp-os/
 │   │   ├── twitchEmoteChat.global.js # ISOLATED 7TV emote renderer for live chat
 │   │   ├── twitchEmotes.global.js    # ISOLATED 7TV emote picker beside the chat composer
 │   │   ├── bandcampLoader.global.js # ISOLATED loader: reads prefs, injects MAIN-world bandcamp/init.js
-│   │   ├── bandcamp/               # Vendored bandcamp-streamer page-world modules + CSS (incl. dtp-os-only modules/artist.js)
+│   │   ├── bandcamp/               # Vendored bandcamp-streamer page-world modules + CSS (incl. dtp-ext-only modules/artist.js)
 │   │   ├── emojiAutocompleteEngine.global.js # In-page :query emoji autocomplete
 │   │   └── copySectionEngine.global.js # In-page region detection + Markdown serializer
 │   ├── formInject.js        # Form Inject popup tool
@@ -165,7 +165,7 @@ Short option lists use ToggleGroup rather than a Select popup, following the cos
 - **Toolbar action**: `action.default_popup` points at `popup.html` for the browser-tools launcher.
 - **Icons**: `assets/48.png` and `assets/128.png` for the extension listing and toolbar.
 
-Display name and description are branded **dtp-os**.
+Display name and description are branded **dtp-ext**.
 
 ### `tab_override.html`, `css/newtab.css`, `js/newtab.js`
 
@@ -191,9 +191,9 @@ Clicking the toolbar icon opens a compact popup separate from the new tab page.
 6. **Form Inject** — Scan or fill form fields on the active tab. Named mock-data profiles and fill mode are configured under **Settings** (popup or new tab gear → Form Inject); the popup can switch the active profile before fill. **Auto** fills only fields with a known profile/default/preset value and leaves unknowns blank; **Generic only** invents values for recognized field types (email, phone, name, …) but still skips free-text/essay questions and unrecognized fields.
 7. **Twitch Ad Block** — Toggle live-stream, replay, and overlay ad blocking on Twitch, including embedded live players. When enabled, registers a MAIN-world `document_start` content script with the vendored **vaft** engine from [ryanbr/TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions). Shows the bundled version and date and checks GitHub for newer releases on demand. The same panel has two more controls: an opt-in **7TV emotes** setting for rendering global and channel emotes in live chat plus a picker that inserts their names into the chat draft, and a **Play YouTube during blank ad breaks** toggle (on by default) that overlays a random saved video over the blank player — the embed mounts inside Twitch's player container itself, so chat and navigation stay visible, with an info panel in the top-left corner showing the break message, an "Open on YouTube" link, the live countdown, and the ✕ Stop button beneath it. **Refresh video catalog** fills the video list used for that overlay from a YouTube channel through VideoDL (loopback or your own https host). **Preview ad break** shows that overlay on the active Twitch tab as a 30-second demo — the popup asks the background, which relays a force message through the ISOLATED bridge to the overlay's MAIN-world forced state; the caption counts down and the ✕ Stop button quits the overlay early (a dismissed break stays hidden until the stream resumes or a new preview starts), and the forced preview also hides itself when its countdown reaches zero. Reload open Twitch pages after changing any of these settings.
 8. **Emoji Autocomplete** (Settings) — On by default. When enabled, registers an ISOLATED-world `document_idle` content script on `http://*/*` and `https://*/*` that shows emoji suggestions while typing `:query` in native `input`/`textarea` fields. Toggle under **Settings** (popup or new tab). Refresh open tabs after toggling.
-9. **Copy Section** — Copies a page region to the clipboard as Markdown (default) or plain text. Buttons for **Copy main content** and **Copy whole page** act on the active tab and show a character count plus a preview. In the page itself, a floating copy button sits in a configurable corner and a right-click menu (**dtp-os → Copy this section / Copy main content / Copy whole page**) covers the rest. Format, the right-click toggle, the button toggle, and the button corner live under **Settings**.
+9. **Copy Section** — Copies a page region to the clipboard as Markdown (default) or plain text. Buttons for **Copy main content** and **Copy whole page** act on the active tab and show a character count plus a preview. In the page itself, a floating copy button sits in a configurable corner and a right-click menu (**dtp-ext → Copy this section / Copy main content / Copy whole page**) covers the rest. Format, the right-click toggle, the button toggle, and the button corner live under **Settings**.
 10. **VideoDL Cookies** — Reads YouTube/Google cookies from this Chrome profile (`chrome.cookies`, optional permission), converts them to Netscape format, and POSTs the file to VideoDL at `<api-url>/cookies/upload`. **Sync now** plus optional 6-hour auto-sync (`chrome.alarms`). Status shows reachability, last sync time, and cookie count — never cookie values. The API URL defaults to the hosted VideoDL (`https://videodl.waifu.bond/api`). It must be loopback `http://127.0.0.1`/`http://localhost` or any `https://` host (plain http is only allowed on loopback, where it never leaves the machine). A path prefix is kept, so hosted VideoDL — which serves the API under `/api` while the gateway sends the site root to the web UI — is entered with the `/api` suffix.
-11. **Bandcamp Streamer** — Ports [bandcamp-streamer](https://github.com/aflowofcode/bandcamp-streamer) (vendored page-world code under `js/inject/bandcamp/`, upstream credit retained). When `bandcampStreamerEnabled` is true, registers an ISOLATED-world `document_idle` loader on `*://*.bandcamp.com/*` that reads hotkey prefs from `chrome.storage.local` and injects the MAIN-world player module — MAIN-world injection is required because the player drives Bandcamp's own page globals (`playerview`, `collectionPlayer`, `BCEvents`). Covers feed autoplay, collection/wishlist continuous play with shuffle/reverse/bulk-load, release-page hotkeys, a **dtp-os-only** artist-page player (`modules/artist.js`) that lazily fetches each release's embedded `data-tralbum` JSON for stream URLs and drives a native `Audio` element, and a **dtp-os-only** release-page bar (`modules/release.js`, shared `modules/bar.js`) driving the native player. Both bars share one dtp-tunes-style component with cover art, seek, volume, queue panel, and MP3 download (page-exposed stream URLs tagged with title/artist/album/year/track/cover in an offscreen extension document, with Chrome downloads handled by the service worker and a raw-stream fallback). The download button opens a small menu where a second "Whole album" entry (dtp-os-only, album pages only — not `/track/`) stages every tagged track in the offscreen document and returns them as one `Artist - Album.zip` (stored-entry zip built in-page from blob URLs, with the album cover included as `cover.jpg`); per-request results echo back to the page via a `reqId`, driving a spinning download button, status text, and a top-edge progress strip with byte-level percent — and (artist only) shuffle plus repeat off/all/one. Bandcamp's native collection player plus both bars are dark-themed after dtp-tunes with a light-mode toggle and selectable accent in the popup tool; hotkey remapping lives there too, and the enable toggle plus a download-button toggle (on by default; gates the bar's download button) also appear under Settings. Hotkey remapping lives in the popup tool; the enable toggle also appears under Settings. Styling parity with dtp-tunes (tokens, menus, buttons, sliders) is audited in `docs/dtp-tunes-parity.md`.
+11. **Bandcamp Streamer** — Ports [bandcamp-streamer](https://github.com/aflowofcode/bandcamp-streamer) (vendored page-world code under `js/inject/bandcamp/`, upstream credit retained). When `bandcampStreamerEnabled` is true, registers an ISOLATED-world `document_idle` loader on `*://*.bandcamp.com/*` that reads hotkey prefs from `chrome.storage.local` and injects the MAIN-world player module — MAIN-world injection is required because the player drives Bandcamp's own page globals (`playerview`, `collectionPlayer`, `BCEvents`). Covers feed autoplay, collection/wishlist continuous play with shuffle/reverse/bulk-load, release-page hotkeys, a **dtp-ext-only** artist-page player (`modules/artist.js`) that lazily fetches each release's embedded `data-tralbum` JSON for stream URLs and drives a native `Audio` element, and a **dtp-ext-only** release-page bar (`modules/release.js`, shared `modules/bar.js`) driving the native player. Both bars share one dtp-tunes-style component with cover art, seek, volume, queue panel, and MP3 download (page-exposed stream URLs tagged with title/artist/album/year/track/cover in an offscreen extension document, with Chrome downloads handled by the service worker and a raw-stream fallback). The download button opens a small menu where a second "Whole album" entry (dtp-ext-only, album pages only — not `/track/`) stages every tagged track in the offscreen document and returns them as one `Artist - Album.zip` (stored-entry zip built in-page from blob URLs, with the album cover included as `cover.jpg`); per-request results echo back to the page via a `reqId`, driving a spinning download button, status text, and a top-edge progress strip with byte-level percent — and (artist only) shuffle plus repeat off/all/one. Bandcamp's native collection player plus both bars are dark-themed after dtp-tunes with a light-mode toggle and selectable accent in the popup tool; hotkey remapping lives there too, and the enable toggle plus a download-button toggle (on by default; gates the bar's download button) also appear under Settings. Hotkey remapping lives in the popup tool; the enable toggle also appears under Settings. Styling parity with dtp-tunes (tokens, menus, buttons, sliders) is audited in `docs/dtp-tunes-parity.md`.
 
 Each tool exports a `mount*Tool(container, { showToast, hideToast })` function; `js/popup.js` routes by tool id and runs cleanup when navigating back.
 
@@ -309,7 +309,7 @@ Users must **keep** the extension’s new-tab override when prompted (“page wa
 ## Testing locally
 
 1. Enable **Developer mode** in the browser’s Extensions page.
-2. **Load unpacked** and select the `dtp-os` directory (folder must contain `manifest.json`).
+2. **Load unpacked** and select the `dtp-ext` directory (folder must contain `manifest.json`).
 3. Open a **new tab** and confirm the prompt to keep the extension’s new tab page.
 4. Click the **toolbar icon** and confirm the popup opens to the tool list every time.
 5. On Opera or a browser that uses the shared start page, confirm redirect to the iframe page (watch service worker logs in the extension’s “Inspect views: service worker” if needed).
@@ -318,7 +318,7 @@ There are no automated tests in this repo.
 
 ## Relationship to DTP
 
-The **dtp** parent folder also contains projects such as `dtp-videodl` (desktop/web tooling). **dtp-os** is separate: a lightweight browser shell for a fixed “home” URL on every new tab, not a Node/Python app. The VideoDL Cookies tool is the one cross-link: it can push this Chrome profile’s YouTube cookies to a loopback VideoDL API. Renaming or repointing the embedded URL is the main way to align this extension with DTP or osco branding without changing extension architecture.
+The **dtp** parent folder also contains projects such as `dtp-videodl` (desktop/web tooling). **dtp-ext** is separate: a lightweight browser shell for a fixed “home” URL on every new tab, not a Node/Python app. The VideoDL Cookies tool is the one cross-link: it can push this Chrome profile’s YouTube cookies to a loopback VideoDL API. Renaming or repointing the embedded URL is the main way to align this extension with DTP or osco branding without changing extension architecture.
 
 ## References
 

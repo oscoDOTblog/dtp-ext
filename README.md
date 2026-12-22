@@ -1,4 +1,4 @@
-# dtp-os
+# dtp-ext
 
 Manifest V3 extension for Chromium browsers and Firefox: custom new-tab home plus a toolbar popup of browser tools. Forked from [buildspace-os](https://github.com/buildspace/buildspace-os), with Opera/shared-start-page fixes and a growing tool set.
 
@@ -14,7 +14,7 @@ No build step — load the folder unpacked. Cursor skills for UI guidance live u
 - **Branding** — Custom app name and rotating greetings (JSON array, or 105 built-ins)
 - **Settings modal** — Gear panel for display mode, wallpapers, branding, Form Inject profiles, emoji autocomplete, and Copy Section
 - **Emoji Autocomplete** — On by default: type `:smile` in page `input`/`textarea` fields for emoji suggestions (toggle in Settings)
-- **Copy Section** — On by default: a floating copy button on every page, plus right-click **dtp-os → Copy this section / Copy main content / Copy whole page** (toggles and button corner in Settings)
+- **Copy Section** — On by default: a floating copy button on every page, plus right-click **dtp-ext → Copy this section / Copy main content / Copy whole page** (toggles and button corner in Settings)
 
 ### Toolbar tools
 
@@ -46,7 +46,7 @@ To use reverse playback, open **YouTube Playlist** in the toolbar or new-tab Set
 
 ## Setup
 
-Takes about two minutes. No coding required. Just want the extension, not the repo? Grab `dtp-os-chrome-<version>.zip` from the newest [pre-release](https://github.com/oscoDOTblog/dtp-os/releases) and start at step 2 — or install once from the Chrome Web Store ([Chrome](#chrome)).
+Takes about two minutes. No coding required. Just want the extension, not the repo? Grab `dtp-ext-chrome-<version>.zip` from the newest [pre-release](https://github.com/oscoDOTblog/dtp-ext/releases) and start at step 2 — or install once from the Chrome Web Store ([Chrome](#chrome)).
 
 ### 1. Download
 
@@ -58,7 +58,7 @@ In your browser, open **Extensions** (e.g. `chrome://extensions`), then enable *
 
 ### 3. Load the extension
 
-Choose **Load unpacked** and select the `dtp-os` folder.
+Choose **Load unpacked** and select the `dtp-ext` folder.
 
 ### 4. Open a new tab
 
@@ -95,11 +95,11 @@ npx web-ext lint     # validates the manifest/code for Firefox
 
 ### Permanent install (auto-updating)
 
-Every push to `dev` signs an unlisted build and publishes it as a GitHub pre-release ([workflow](.github/workflows/firefox-dev-release.yml)). Install the newest `dtp-os-<version>.xpi` from **Releases** once (drag it onto Firefox); after that Firefox updates itself. One-time AMO/secrets setup and Android install: [docs/firefox.md](docs/firefox.md).
+Every push to `dev` signs an unlisted build and publishes it as a GitHub pre-release ([workflow](.github/workflows/firefox-dev-release.yml)). Install the newest `dtp-ext-<version>.xpi` from **Releases** once (drag it onto Firefox); after that Firefox updates itself. One-time AMO/secrets setup and Android install: [docs/firefox.md](docs/firefox.md).
 
 ### Firefox notes
 
-- If a tool doesn't inject on some site, check `about:addons` → dtp-os → **Permissions** and allow access to all websites.
+- If a tool doesn't inject on some site, check `about:addons` → dtp-ext → **Permissions** and allow access to all websites.
 - Granting the optional **cookies** permission (VideoDL Cookies) can close the popup when Firefox shows its prompt; reopen it and click again — the grant sticks.
 - `browser_specific_settings.gecko.data_collection_permissions` declares `none` (data only goes to your own endpoints / loopback). Revisit it before any public AMO listing.
 
@@ -110,7 +110,7 @@ Unpacked copies (the Setup steps above) are the developer flow: they never auto-
 1. Open the unlisted store link from [docs/chrome.md](docs/chrome.md) and click **Add to Chrome**.
 2. Done — installed copies update themselves with every push, like the Firefox flow.
 
-Prefer no store? Download `dtp-os-chrome-<version>.zip` from the newest [pre-release](https://github.com/oscoDOTblog/dtp-os/releases), unzip, and **Load unpacked** in `chrome://extensions`.
+Prefer no store? Download `dtp-ext-chrome-<version>.zip` from the newest [pre-release](https://github.com/oscoDOTblog/dtp-ext/releases), unzip, and **Load unpacked** in `chrome://extensions`.
 
 The two release workflows run independently: a store failure never blocks the Firefox release, and vice versa. One-time store/API setup and troubleshooting: [docs/chrome.md](docs/chrome.md).
 

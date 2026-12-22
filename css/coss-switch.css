@@ -1,4 +1,4 @@
-/* coss-aligned Switch for vanilla DOM (dtp-os has no React/coss runtime).
+/* coss-aligned Switch for vanilla DOM (dtp-ext has no React/coss runtime).
    Mirrors @coss/switch slots and Base UI data-checked / data-unchecked state. */
 
 [data-slot="switch"] {

@@ -1,9 +1,9 @@
 ---
-name: dtp-os popup tools
-overview: Rebrand the extension to dtp-os, add a toolbar popup with a tool launcher (Emojis, Colors, TBD), auto-open the last-used tool, and fully implement the Emojis picker with search, recents, and copy-to-clipboard.
+name: dtp-ext popup tools
+overview: Rebrand the extension to dtp-ext, add a toolbar popup with a tool launcher (Emojis, Colors, TBD), auto-open the last-used tool, and fully implement the Emojis picker with search, recents, and copy-to-clipboard.
 todos:
   - id: rebrand-manifest
-    content: Rebrand manifest.json and tab_override.html title to dtp-os; add action.default_popup
+    content: Rebrand manifest.json and tab_override.html title to dtp-ext; add action.default_popup
     status: completed
   - id: popup-shell
     content: Create popup.html + css/popup.css with tool list and tool panel views
@@ -26,7 +26,7 @@ todos:
 isProject: false
 ---
 
-# dtp-os popup tools and emoji picker
+# dtp-ext popup tools and emoji picker
 
 ## Current state
 
@@ -37,7 +37,7 @@ isProject: false
 
 ## Goals
 
-1. Rebrand manifest (and related titles) to **dtp-os**.
+1. Rebrand manifest (and related titles) to **dtp-ext**.
 2. Add standard MV3 toolbar popup via `action.default_popup`.
 3. Tool launcher: **Emojis**, **Colors**, **TBD** (Colors/TBD are stubs for now).
 4. On popup open, **auto-navigate to last-used tool** if one exists.
@@ -73,11 +73,11 @@ Update [`manifest.json`](manifest.json):
 
 ```json
 {
-  "name": "dtp-os",
-  "description": "dtp-os — new tab home and browser tools",
+  "name": "dtp-ext",
+  "description": "dtp-ext — new tab home and browser tools",
   "action": {
     "default_popup": "popup.html",
-    "default_title": "dtp-os",
+    "default_title": "dtp-ext",
     "default_icon": {
       "48": "assets/48.png",
       "128": "assets/128.png"
@@ -86,7 +86,7 @@ Update [`manifest.json`](manifest.json):
 }
 ```
 
-Also update `<title>` in [`tab_override.html`](tab_override.html) to `dtp-os`. No new permissions needed — `storage` is already granted; `navigator.clipboard.writeText` works inside extension popups.
+Also update `<title>` in [`tab_override.html`](tab_override.html) to `dtp-ext`. No new permissions needed — `storage` is already granted; `navigator.clipboard.writeText` works inside extension popups.
 
 ### 2. New popup shell
 
@@ -101,7 +101,7 @@ Also update `<title>` in [`tab_override.html`](tab_override.html) to `dtp-os`. N
 
 **Popup layout (two views, one DOM):**
 
-- **Tool list** — header “dtp-os”, three rows: Emojis (active), Colors (disabled/“Soon”), TBD (disabled/“Soon”).
+- **Tool list** — header “dtp-ext”, three rows: Emojis (active), Colors (disabled/“Soon”), TBD (disabled/“Soon”).
 - **Tool panel** — back button + tool content. Emojis panel contains:
   1. Search input (autofocus)
   2. **Recent row** — horizontal strip of last ~12 unique emojis (hidden while search query is non-empty)
@@ -184,7 +184,7 @@ Optionally tick emoji wishlist item in [`docs/wishlist.md`](docs/wishlist.md).
 ## Manual test plan
 
 1. Reload unpacked extension in Chrome.
-2. Confirm Extensions page shows **dtp-os** name/description.
+2. Confirm Extensions page shows **dtp-ext** name/description.
 3. Click toolbar icon → popup opens.
 4. First visit: tool list visible; Emojis opens picker; Colors/TBD show “Coming soon”.
 5. Emojis: search filters grid; recent row hides during search; clearing search restores recents + full list.

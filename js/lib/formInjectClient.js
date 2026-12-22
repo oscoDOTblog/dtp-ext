@@ -63,7 +63,7 @@ async function runViaBackground(tabId, options) {
     const message = err?.message || String(err);
     if (message.includes("Receiving end does not exist")) {
       throw new Error(
-        "dtp-os background worker is not running. Open chrome://extensions and click Reload on dtp-os."
+        "dtp-ext background worker is not running. Open chrome://extensions and click Reload on dtp-ext."
       );
     }
     throw new Error(message || "Form Inject could not reach the extension background.");
