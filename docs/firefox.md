@@ -60,8 +60,10 @@ Secrets are never exposed to pull requests from forks, and the workflow only run
 
 Push to `dev`, or run the workflow manually (**Actions → Firefox dev release → Run workflow**, branch `dev`). The first successful run:
 
-- registers the add-on ID `dtp-os@dtp-os` (`browser_specific_settings.gecko.id`) to your AMO account. **Never change this ID**, or Firefox treats later builds as a different add-on;
+- registers the add-on ID `dtp-ext@dtp-ext` (`browser_specific_settings.gecko.id`) to your AMO account. **Never change this ID**, or Firefox treats later builds as a different add-on;
 - creates the `updates` branch holding `updates.json`.
+
+**Moving from `dtp-os@dtp-os`:** builds up to `v1.2.0.23` used that ID, and Firefox sees this as a separate add-on. Install the new `.xpi` once, then remove the old add-on. Settings and wallpapers don't carry over, so copy anything you want to keep first.
 
 ### 5. Install once
 
