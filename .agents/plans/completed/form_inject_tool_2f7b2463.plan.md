@@ -65,15 +65,15 @@ sequenceDiagram
 
 | Layer    | File                                                                                                                                           | Role                                                                       |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Tool UI  | `[js/formInject.js](file:///Users/argo/Code/dtp/dtp-os/js/formInject.js)`                                                                      | Scan preview, Fill button, settings JSON editor                            |
-| Settings | `[js/lib/formInjectSettings.js](file:///Users/argo/Code/dtp/dtp-os/js/lib/formInjectSettings.js)`                                              | Persist `formInjectCustomDefaults` + `formInjectLastMode`                  |
-| Presets  | `[js/lib/formInjectPresets.js](file:///Users/argo/Code/dtp/dtp-os/js/lib/formInjectPresets.js)`                                                | Built-in Wendy intake preset + URL matchers                                |
-| Engine   | `[js/lib/formInjectEngine.js](file:///Users/argo/Code/dtp/dtp-os/js/lib/formInjectEngine.js)`                                                  | Pure scan/generate/fill logic (imported by runner + popup preview helpers) |
-| Runner   | `[js/content/formInjectRunner.js](file:///Users/argo/Code/dtp/dtp-os/js/content/formInjectRunner.js)`                                          | IIFE injected into page; calls engine, returns stats                       |
-| Registry | `[js/popup.js](file:///Users/argo/Code/dtp/dtp-os/js/popup.js)`, `[js/toolSettings.js](file:///Users/argo/Code/dtp/dtp-os/js/toolSettings.js)` | Register `FORM_INJECT` tool                                                |
+| Tool UI  | `[js/formInject.js](file:///Users/argo/Code/dtp/dtp-ext/js/formInject.js)`                                                                      | Scan preview, Fill button, settings JSON editor                            |
+| Settings | `[js/lib/formInjectSettings.js](file:///Users/argo/Code/dtp/dtp-ext/js/lib/formInjectSettings.js)`                                              | Persist `formInjectCustomDefaults` + `formInjectLastMode`                  |
+| Presets  | `[js/lib/formInjectPresets.js](file:///Users/argo/Code/dtp/dtp-ext/js/lib/formInjectPresets.js)`                                                | Built-in Wendy intake preset + URL matchers                                |
+| Engine   | `[js/lib/formInjectEngine.js](file:///Users/argo/Code/dtp/dtp-ext/js/lib/formInjectEngine.js)`                                                  | Pure scan/generate/fill logic (imported by runner + popup preview helpers) |
+| Runner   | `[js/content/formInjectRunner.js](file:///Users/argo/Code/dtp/dtp-ext/js/content/formInjectRunner.js)`                                          | IIFE injected into page; calls engine, returns stats                       |
+| Registry | `[js/popup.js](file:///Users/argo/Code/dtp/dtp-ext/js/popup.js)`, `[js/toolSettings.js](file:///Users/argo/Code/dtp/dtp-ext/js/toolSettings.js)` | Register `FORM_INJECT` tool                                                |
 
 
-**Permissions** (`[manifest.json](file:///Users/argo/Code/dtp/dtp-os/manifest.json)`): add `"scripting"` and `"activeTab"` — no broad `<all_urls>` needed; injection runs only when the user clicks Fill/Scan from the popup (user gesture).
+**Permissions** (`[manifest.json](file:///Users/argo/Code/dtp/dtp-ext/manifest.json)`): add `"scripting"` and `"activeTab"` — no broad `<all_urls>` needed; injection runs only when the user clicks Fill/Scan from the popup (user gesture).
 
 ---
 
@@ -125,7 +125,7 @@ Skip: `type=hidden`, `type=submit`, `type=button`, disabled fields, and fields w
 
 ## Popup UI (Form Inject tool)
 
-Follow existing `.tool-form-panel` patterns (like `[js/cloudflareDocker.js](file:///Users/argo/Code/dtp/dtp-os/js/cloudflareDocker.js)` + settings textarea from `[js/settingsTool.js](file:///Users/argo/Code/dtp/dtp-os/js/settingsTool.js)`):
+Follow existing `.tool-form-panel` patterns (like `[js/cloudflareDocker.js](file:///Users/argo/Code/dtp/dtp-ext/js/cloudflareDocker.js)` + settings textarea from `[js/settingsTool.js](file:///Users/argo/Code/dtp/dtp-ext/js/settingsTool.js)`):
 
 - **Scan** — inject runner in `scanOnly` mode; show field count + list (`name` / label / inferred type) in a small preview area
 - **Fill form** — inject with full fill; toast: `"Filled 7 fields (Wendy intake preset)"` or `"Filled 5 fields (generic)"`
@@ -193,9 +193,9 @@ function setFieldValue(el, value) {
 
 ### Registration checklist
 
-1. Add `FORM_INJECT: "form-inject"` to `[js/toolSettings.js](file:///Users/argo/Code/dtp/dtp-os/js/toolSettings.js)`
-2. Import + register in `[js/popup.js](file:///Users/argo/Code/dtp/dtp-os/js/popup.js)` `TOOL_DEFINITIONS` + `TOOL_MOUNTERS`
-3. Update `[docs/architecture.md](file:///Users/argo/Code/dtp/dtp-os/docs/architecture.md)` — first tool with `activeTab` + `scripting`
+1. Add `FORM_INJECT: "form-inject"` to `[js/toolSettings.js](file:///Users/argo/Code/dtp/dtp-ext/js/toolSettings.js)`
+2. Import + register in `[js/popup.js](file:///Users/argo/Code/dtp/dtp-ext/js/popup.js)` `TOOL_DEFINITIONS` + `TOOL_MOUNTERS`
+3. Update `[docs/architecture.md](file:///Users/argo/Code/dtp/dtp-ext/docs/architecture.md)` — first tool with `activeTab` + `scripting`
 
 ---
 

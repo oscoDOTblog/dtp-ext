@@ -203,7 +203,7 @@ Each tool exports a `mount*Tool(container, { showToast, hideToast })` function; 
 
 | Store | Key / shape | Contents |
 |-------|-------------|----------|
-| IndexedDB `dtp-os` / `wallpapers` | `id` | `{ id, blob, mimeType, addedAt }` |
+| IndexedDB `dtp-ext` / `wallpapers` | `id` | `{ id, blob, mimeType, addedAt }` — records from the old `dtp-os` database are moved here on first open |
 | `chrome.storage.local` | `displayMode` | `"embed"` \| `"wallpaper"` |
 | `chrome.storage.local` | `wallpaperOrder` | `string[]` of IDs (gallery order) |
 | `chrome.storage.local` | `copySectionEnabled` | `boolean` (default on) — right-click menu + floating button |

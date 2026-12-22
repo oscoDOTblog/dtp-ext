@@ -5,7 +5,7 @@
   "manifest_version": 3,
   "browser_specific_settings": {
     "gecko": {
-      "id": "dtp-os@dtp-os",
+      "id": "dtp-ext@dtp-ext",
       "strict_min_version": "140.0",
       "update_url": "https://raw.githubusercontent.com/oscoDOTblog/dtp-ext/updates/updates.json",
       "data_collection_permissions": {

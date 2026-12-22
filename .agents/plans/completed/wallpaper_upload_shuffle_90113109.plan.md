@@ -25,7 +25,7 @@ isProject: false
 - **Display modes** (user choice, persisted):
   - **Wallpaper mode** — full-viewport photo; no iframe.
   - **Embed mode** — current behavior (`https://buildspace.so/home` iframe, black fallback).
-- **Shuffle on new tab** — each time [`tab_override.html`](/Users/argo/Code/dtp/dtp-os/tab_override.html) loads, pick a **random** image from the saved set (if any); if none, wallpaper mode shows the existing black default.
+- **Shuffle on new tab** — each time [`tab_override.html`](/Users/argo/Code/dtp/dtp-ext/tab_override.html) loads, pick a **random** image from the saved set (if any); if none, wallpaper mode shows the existing black default.
 
 ## Architecture
 
@@ -49,16 +49,16 @@ flowchart TB
 
 | Layer | Technology | Stores |
 |-------|------------|--------|
-| Image bytes | **IndexedDB** (`dtp-os`, store `wallpapers`) | `{ id, blob, mimeType, addedAt }` |
+| Image bytes | **IndexedDB** (`dtp-ext`, store `wallpapers`) | `{ id, blob, mimeType, addedAt }` |
 | Preferences + index | **`chrome.storage.local`** | `{ displayMode, wallpaperOrder: string[] }` |
 
 **Why IndexedDB:** `chrome.storage.local` is ~10MB total and unsuitable for multiple photos. IndexedDB handles blobs cleanly in extension pages without new permissions beyond `storage`.
 
-**Why not the service worker:** Upload and preview run on the new-tab document; keep [`background.js`](/Users/argo/Code/dtp/dtp-os/background.js) unchanged except optional future messaging—no change required for v1.
+**Why not the service worker:** Upload and preview run on the new-tab document; keep [`background.js`](/Users/argo/Code/dtp/dtp-ext/background.js) unchanged except optional future messaging—no change required for v1.
 
 ## UI / DOM changes
 
-Refactor [`tab_override.html`](/Users/argo/Code/dtp/dtp-os/tab_override.html) into a small shell:
+Refactor [`tab_override.html`](/Users/argo/Code/dtp/dtp-ext/tab_override.html) into a small shell:
 
 ```html
 <div id="backgroundLayer" aria-hidden="true"></div>
@@ -74,15 +74,15 @@ Refactor [`tab_override.html`](/Users/argo/Code/dtp/dtp-os/tab_override.html) in
   - **Mode toggle**: Wallpaper / Embedded site
   - Optional: image count + “random on each new tab” hint (no extra setting needed per your choice)
 
-Styling in new [`css/newtab.css`](/Users/argo/Code/dtp/dtp-os/css/newtab.css) (Netflix-style dark panel, hot-pink accents per DTP preference where it fits this tiny extension).
+Styling in new [`css/newtab.css`](/Users/argo/Code/dtp/dtp-ext/css/newtab.css) (Netflix-style dark panel, hot-pink accents per DTP preference where it fits this tiny extension).
 
 ## JavaScript modules (vanilla, no bundler)
 
 | File | Responsibility |
 |------|----------------|
-| [`js/storage.js`](/Users/argo/Code/dtp/dtp-os/js/storage.js) | IndexedDB open/migrate; `getAll`, `getById`, `put`, `delete` |
-| [`js/wallpapers.js`](/Users/argo/Code/dtp/dtp-os/js/wallpapers.js) | Sync `wallpaperOrder` with IDB; `pickRandomId()`; upload handler (validate type/size, generate `crypto.randomUUID()`) |
-| [`js/newtab.js`](/Users/argo/Code/dtp/dtp-os/js/newtab.js) | Wire UI, apply mode, load random wallpaper on init, revoke old object URLs on change |
+| [`js/storage.js`](/Users/argo/Code/dtp/dtp-ext/js/storage.js) | IndexedDB open/migrate; `getAll`, `getById`, `put`, `delete` |
+| [`js/wallpapers.js`](/Users/argo/Code/dtp/dtp-ext/js/wallpapers.js) | Sync `wallpaperOrder` with IDB; `pickRandomId()`; upload handler (validate type/size, generate `crypto.randomUUID()`) |
+| [`js/newtab.js`](/Users/argo/Code/dtp/dtp-ext/js/newtab.js) | Wire UI, apply mode, load random wallpaper on init, revoke old object URLs on change |
 
 **Upload validation (v1):**
 
@@ -90,7 +90,7 @@ Styling in new [`css/newtab.css`](/Users/argo/Code/dtp/dtp-os/css/newtab.css) (N
 - Max size per file: **5 MB** (user-facing error if exceeded)
 - Cap: **50 images** (prevent runaway disk use; document in docs)
 
-**New-tab shuffle logic** ([`js/newtab.js`](/Users/argo/Code/dtp/dtp-os/js/newtab.js)):
+**New-tab shuffle logic** ([`js/newtab.js`](/Users/argo/Code/dtp/dtp-ext/js/newtab.js)):
 
 ```js
 // On DOMContentLoaded
@@ -108,7 +108,7 @@ Embed mode: skip background selection; iframe visible as today.
 
 ## Manifest updates
 
-[`manifest.json`](/Users/argo/Code/dtp/dtp-os/manifest.json):
+[`manifest.json`](/Users/argo/Code/dtp/dtp-ext/manifest.json):
 
 ```json
 "permissions": ["tabs", "storage"]
@@ -141,8 +141,8 @@ dtp-ext/
 
 ## Documentation
 
-- Update [`docs/architecture.md`](/Users/argo/Code/dtp/dtp-os/docs/architecture.md): persistence split, mode toggle flow, storage limits.
-- Add [`docs/wallpapers.md`](/Users/argo/Code/dtp/dtp-os/docs/wallpapers.md): how to upload, toggle modes, shuffle behavior, quotas.
+- Update [`docs/architecture.md`](/Users/argo/Code/dtp/dtp-ext/docs/architecture.md): persistence split, mode toggle flow, storage limits.
+- Add [`docs/wallpapers.md`](/Users/argo/Code/dtp/dtp-ext/docs/wallpapers.md): how to upload, toggle modes, shuffle behavior, quotas.
 
 ## Manual test plan
 
