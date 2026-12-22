@@ -20,7 +20,7 @@ todos:
 isProject: false
 ---
 
-# Emoji typing autocomplete (DTP-OS)
+# Emoji typing autocomplete (DTP-EXT)
 
 ## Decisions (locked)
 

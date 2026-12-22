@@ -1,6 +1,6 @@
 ---
 name: Currency Converter Tool
-overview: Add a "Currency Converter" popup tool to dtp-os using the existing mount-tool pattern, with live exchange rates from the free Frankfurter API and a simple amount/from/to/swap UI.
+overview: Add a "Currency Converter" popup tool to dtp-ext using the existing mount-tool pattern, with live exchange rates from the free Frankfurter API and a simple amount/from/to/swap UI.
 todos:
   - id: add-tool-id
     content: Add CURRENCY_CONVERTER to js/toolSettings.js
@@ -23,9 +23,9 @@ todos:
 isProject: false
 ---
 
-# Currency Converter Tool for dtp-os
+# Currency Converter Tool for dtp-ext
 
-Yes — this is straightforward. dtp-os already has a plug-in tool system: clicking the extension icon opens [`popup.html`](popup.html), which renders a tool list from `TOOL_DEFINITIONS` in [`js/popup.js`](js/popup.js). Each tool exports a `mount*Tool(container, { showToast, hideToast })` function. A currency converter fits this pattern exactly.
+Yes — this is straightforward. dtp-ext already has a plug-in tool system: clicking the extension icon opens [`popup.html`](popup.html), which renders a tool list from `TOOL_DEFINITIONS` in [`js/popup.js`](js/popup.js). Each tool exports a `mount*Tool(container, { showToast, hideToast })` function. A currency converter fits this pattern exactly.
 
 ## Architecture
 

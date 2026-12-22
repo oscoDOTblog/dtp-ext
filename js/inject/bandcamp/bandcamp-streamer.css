@@ -130,7 +130,7 @@ h2:has(#playlist-header) {
     margin: 0 1em;
 }
 
-/* dtp-os addition: shared dtp-tunes-style player bar (artist + release).
+/* dtp-ext addition: shared dtp-tunes-style player bar (artist + release).
    Dark by default; html[data-dtp-player-theme="light"] flips the vars below. */
 #dtp-player-bar {
     --dtp-accent: #f3b75c;
@@ -178,7 +178,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
     --dtp-slider-fill: #17161a;
 }
 
-/* dtp-os: meta / center / right get equal flex so the transport block sits
+/* dtp-ext: meta / center / right get equal flex so the transport block sits
    at true center of the bar regardless of side-column content width. */
 .dtp-a-meta {
     display: flex;
@@ -429,7 +429,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
     width: 5rem;
 }
 
-/* dtp-os: album download feedback. The button spins (record-like) and dims
+/* dtp-ext: album download feedback. The button spins (record-like) and dims
    while the batch runs; a thin accent strip on the bar's top edge shows
    done/total. */
 .dtp-a-btn:disabled {
@@ -485,7 +485,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
     display: none;
 }
 
-/* dtp-os: download menu — matches dtp-tunes ui/Menu.tsx: flat px-3/py-2
+/* dtp-ext: download menu — matches dtp-tunes ui/Menu.tsx: flat px-3/py-2
    rows on an elevated panel, no header, muted inline icons, hover fill. */
 .dtp-a-dl-menu {
     position: absolute;
@@ -626,7 +626,7 @@ html[data-dtp-player-theme="light"] #dtp-player-bar {
     text-overflow: ellipsis;
 }
 
-/* dtp-os: dark theme for Bandcamp's native collection player, matching the
+/* dtp-ext: dark theme for Bandcamp's native collection player, matching the
    dtp-tunes BottomPlayer. The #collection-player prefix outranks Bandcamp's
    class-only selectors, and Bandcamp uses no !important in these rules, so
    none is needed here either. */

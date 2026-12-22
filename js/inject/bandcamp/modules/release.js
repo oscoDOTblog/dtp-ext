@@ -1,5 +1,5 @@
 /**
- * dtp-os addition (no upstream equivalent): dtp-tunes-style player bar for
+ * dtp-ext addition (no upstream equivalent): dtp-tunes-style player bar for
  * release pages (/album/ + /track/).
  *
  * Unlike the artist backend, this drives Bandcamp's own native player

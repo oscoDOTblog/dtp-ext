@@ -18,7 +18,7 @@ export function mountCopySectionTool(container, { showToast }) {
   const desc = document.createElement("p");
   desc.className = "tool-form-desc";
   desc.textContent =
-    "Grabs readable text from the active tab, skipping nav, sidebars, and footers. Pages also get a floating copy button and a dtp-os right-click menu. Settings are below.";
+    "Grabs readable text from the active tab, skipping nav, sidebars, and footers. Pages also get a floating copy button and a dtp-ext right-click menu. Settings are below.";
 
   const actions = document.createElement("div");
   actions.className = "tool-actions-row";

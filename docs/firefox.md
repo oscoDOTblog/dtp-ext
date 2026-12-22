@@ -13,7 +13,7 @@ git push (dev)
   └─ .github/workflows/firefox-dev-release.yml
        1. version  = manifest base (x.y.z) + "." + run number  → e.g. 1.2.0.57
        2. web-ext lint, build (Chrome zip), sign --channel=unlisted
-       3. GitHub pre-release v1.2.0.57 with dtp-os-1.2.0.57.xpi + dtp-os-chrome-1.2.0.57.zip
+       3. GitHub pre-release v1.2.0.57 with dtp-ext-1.2.0.57.xpi + dtp-ext-chrome-1.2.0.57.zip
        4. updates.json on the `updates` branch → points at the new .xpi
 Installed Firefox
   └─ polls browser_specific_settings.gecko.update_url (≈ daily) → upgrades in place
@@ -67,25 +67,25 @@ Push to `dev`, or run the workflow manually (**Actions → Firefox dev release �
 
 **Firefox desktop**
 
-1. Open the repo's **Releases** page and download `dtp-os-<version>.xpi` from the newest pre-release.
+1. Open the repo's **Releases** page and download `dtp-ext-<version>.xpi` from the newest pre-release.
 2. Drag it onto a Firefox window, **or** open `about:addons` → gear icon → **Install Add-on From File…**, and approve the permissions prompt.
-3. Open a new tab and choose **Keep changes** so the dtp-os new-tab page applies.
-4. In `about:addons` → **dtp-os** → **Permissions**, confirm access to all websites is on (needed for Copy Section, Emoji Autocomplete, Bandcamp, Twitch, and YouTube tools).
+3. Open a new tab and choose **Keep changes** so the dtp-ext new-tab page applies.
+4. In `about:addons` → **dtp-ext** → **Permissions**, confirm access to all websites is on (needed for Copy Section, Emoji Autocomplete, Bandcamp, Twitch, and YouTube tools).
 
 **Firefox for Android** (142+)
 
 1. Download the same `.xpi` on the phone.
 2. **Settings → About Firefox**, tap the Firefox logo 5 times to unlock the debug menu, go back to Settings, and use **Install extension from file**. If that option is missing on your release channel, use Firefox Nightly.
-3. Android has no new-tab override or right-click menus; the popup opens as a tab (full tab height) under **⋮ menu → Extensions → dtp-os**. The YouTube watch-page panel is on by default and targets the desktop site, so on Android use **Request desktop site** on the YouTube tab.
+3. Android has no new-tab override or right-click menus; the popup opens as a tab (full tab height) under **⋮ menu → Extensions → dtp-ext**. The YouTube watch-page panel is on by default and targets the desktop site, so on Android use **Request desktop site** on the YouTube tab.
 
-**Chrome** now has its own auto-updating channel: every push to `dev` also publishes an unlisted Chrome Web Store build — see [docs/chrome.md](chrome.md). Loading the repo folder unpacked or unzipping `dtp-os-chrome-<version>.zip` from a release still works, but those copies never auto-update.
+**Chrome** now has its own auto-updating channel: every push to `dev` also publishes an unlisted Chrome Web Store build — see [docs/chrome.md](chrome.md). Loading the repo folder unpacked or unzipping `dtp-ext-chrome-<version>.zip` from a release still works, but those copies never auto-update.
 
 ## Updates
 
 After the first install there's nothing to do: Firefox checks `update_url` about once a day. To pull the newest build immediately: `about:addons` → gear icon → **Check for Updates**.
 
 To confirm what's live, open the raw update manifest:
-<https://raw.githubusercontent.com/oscoDOTblog/dtp-os/updates/updates.json> (GitHub caches this for a few minutes).
+<https://raw.githubusercontent.com/oscoDOTblog/dtp-ext/updates/updates.json> (GitHub caches this for a few minutes).
 
 ## Local signing (not needed day to day)
 
@@ -100,7 +100,7 @@ Avoid it once CI is running. A locally signed build uses the repo's base version
 | Workflow fails on "manifest.json version must be x.y.z" | Keep `version` in `manifest.json` to three parts; CI adds the fourth. |
 | Workflow fails asking for secrets | Add `WEB_EXT_API_KEY` / `WEB_EXT_API_SECRET` (step 3). |
 | Unauthorized / 401 from AMO | Regenerate credentials on AMO and update both secrets. |
-| `Duplicate add-on ID found` | The `gecko.id` is taken by another account. Change it once (e.g. `dtp-os@<your-handle>`) in `manifest.json` and keep it from then on. |
+| `Duplicate add-on ID found` | The `gecko.id` is taken by another account. Change it once (e.g. `dtp-ext@<your-handle>`) in `manifest.json` and keep it from then on. |
 | Installed copy doesn't update | Check `about:addons` → **Check for Updates**, and that the installed version is lower than `updates.json`'s. Builds installed before `update_url` was added never auto-update; reinstall once from a release. |
 | "This add-on could not be installed because it has not been verified" | You installed an unsigned zip (e.g. the Chrome zip, or `web-ext build`). Use the signed `.xpi`. |
 

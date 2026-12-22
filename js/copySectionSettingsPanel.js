@@ -99,7 +99,7 @@ export function createCopySectionSettingsPanel({ ids = {}, setStatus } = {}) {
     id: enableId,
     label: "Enable on pages",
     description:
-      "Adds the dtp-os right-click menu on http(s) pages. Refresh open tabs after toggling.",
+      "Adds the dtp-ext right-click menu on http(s) pages. Refresh open tabs after toggling.",
     onChange: (checked) => applyEnabled(checked),
   });
 

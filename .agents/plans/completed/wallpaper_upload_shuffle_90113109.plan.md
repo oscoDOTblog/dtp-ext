@@ -17,7 +17,7 @@ todos:
 isProject: false
 ---
 
-# Wallpaper backgrounds for dtp-os
+# Wallpaper backgrounds for dtp-ext
 
 ## Goals
 
@@ -125,7 +125,7 @@ No `host_permissions` needed. Scripts loaded from extension paths in `tab_overri
 ## File tree after change
 
 ```
-dtp-os/
+dtp-ext/
 ├── manifest.json          # +storage permission
 ├── tab_override.html      # new DOM + module script
 ├── css/newtab.css

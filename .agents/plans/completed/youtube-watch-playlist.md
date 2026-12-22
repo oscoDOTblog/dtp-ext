@@ -1,6 +1,6 @@
 # YouTube watch playlist override
 
-Add an opt-in dtp-os panel on desktop YouTube watch pages with an active playlist. The popup's uploads-link generator is a separate tool.
+Add an opt-in dtp-ext panel on desktop YouTube watch pages with an active playlist. The popup's uploads-link generator is a separate tool.
 
 ## Behavior
 

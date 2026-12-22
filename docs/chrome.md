@@ -14,7 +14,7 @@ For quick testing without the store, use the README's Setup section (`chrome://e
 git push (dev)
   └─ .github/workflows/chrome-dev-release.yml   (runs alongside the Firefox workflow, independently)
        1. version = manifest base (x.y.z) + "." + run number  → e.g. 1.2.0.58
-       2. web-ext lint, build → dtp-os-chrome-1.2.0.58.zip
+       2. web-ext lint, build → dtp-ext-chrome-1.2.0.58.zip
        3. chrome-webstore-upload-cli uploads the zip and submits it for review
        4. CWS review (usually automated) → version goes live on the unlisted page
 Installed Chrome
@@ -33,7 +33,7 @@ Installed Chrome
 1. Register as a Chrome Web Store developer at <https://chromewebstore.google.com/devconsole> (one-time $5 fee).
 2. Build a zip locally and upload it as a new item:
    ```sh
-   npx web-ext build   # → web-ext-artifacts/dtp-os-<version>.zip
+   npx web-ext build   # → web-ext-artifacts/dtp-ext-<version>.zip
    ```
    Devconsole → **New item** → upload that zip.
 3. Fill the required listing fields (short description, category, one screenshot) and the **Privacy practices** tab (single purpose plus a line per permission; the manifest already declares `data_collection_permissions: none`).
@@ -80,7 +80,7 @@ Push to `dev`, or run the workflow manually (**Actions → Chrome dev release �
 
 1. Open the store item link: <https://chromewebstore.google.com/detail/REPLACE_ME>
 2. Click **Add to Chrome**.
-3. Open a new tab and choose **Keep changes** so the dtp-os new-tab page applies.
+3. Open a new tab and choose **Keep changes** so the dtp-ext new-tab page applies.
 
 The item stays unlisted; share the same link with anyone (it's linked from the README and every release's notes).
 
@@ -94,7 +94,7 @@ Avoid it once CI is running — CI stamps `x.y.z.<run number>`, so it never coll
 
 ```sh
 CLIENT_ID=… CLIENT_SECRET=… REFRESH_TOKEN=… EXTENSION_ID=… PUBLISHER_ID=… \
-  npx chrome-webstore-upload-cli --source web-ext-artifacts/dtp-os-<version>.zip
+  npx chrome-webstore-upload-cli --source web-ext-artifacts/dtp-ext-<version>.zip
 ```
 
 For local testing use the README's Setup steps instead; they don't touch the store.
@@ -116,5 +116,5 @@ For local testing use the README's Setup steps instead; they don't touch the sto
 
 - Firefox signs unlisted `.xpi` builds and self-hosts the update manifest, so updates are near-instant. Chrome has no off-store auto-update, so the store is the channel — every version passes CWS review first.
 - The unlisted store link is the Chrome counterpart of installing a signed `.xpi` from Releases: install once, then updates happen automatically.
-- The `dtp-os-chrome-<version>.zip` attached to every pre-release remains for offline/unpacked installs; it never auto-updates.
+- The `dtp-ext-chrome-<version>.zip` attached to every pre-release remains for offline/unpacked installs; it never auto-updates.
 - Both workflows run on every non-docs push to `dev` and fail independently: one failing never blocks the other.

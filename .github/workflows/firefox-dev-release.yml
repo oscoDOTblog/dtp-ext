@@ -24,7 +24,7 @@ concurrency:
 jobs:
   release:
     # Forks have no AMO secrets; don't run there.
-    if: github.repository == 'oscoDOTblog/dtp-os'
+    if: github.repository == 'oscoDOTblog/dtp-ext'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -59,7 +59,7 @@ jobs:
       - name: Build Chrome zip
         run: |
           npx --yes "web-ext@${WEB_EXT_VERSION}" build \
-            --filename "dtp-os-chrome-${{ steps.version.outputs.version }}.zip" \
+            --filename "dtp-ext-chrome-${{ steps.version.outputs.version }}.zip" \
             --overwrite-dest
 
       - name: Sign unlisted Firefox build
@@ -74,7 +74,7 @@ jobs:
           npx --yes "web-ext@${WEB_EXT_VERSION}" sign --channel=unlisted
           xpi=$(ls web-ext-artifacts/*.xpi | head -n 1)
           [ -n "$xpi" ] || { echo "::error::web-ext sign produced no .xpi"; exit 1; }
-          mv "$xpi" "web-ext-artifacts/dtp-os-${{ steps.version.outputs.version }}.xpi"
+          mv "$xpi" "web-ext-artifacts/dtp-ext-${{ steps.version.outputs.version }}.xpi"
 
       - name: Publish GitHub pre-release
         env:
@@ -104,14 +104,14 @@ jobs:
             echo
             echo "## Install"
             echo
-            echo "- **Firefox (desktop/Android):** install \`dtp-os-${VERSION}.xpi\` once; later builds auto-update."
-            echo "- **Chrome (auto-updating):** install once from the Chrome Web Store — unlisted link in [docs/chrome.md](https://github.com/oscoDOTblog/dtp-os/blob/dev/docs/chrome.md)."
-            echo "- **Chrome (unpacked):** unzip \`dtp-os-chrome-${VERSION}.zip\` and Load unpacked."
+            echo "- **Firefox (desktop/Android):** install \`dtp-ext-${VERSION}.xpi\` once; later builds auto-update."
+            echo "- **Chrome (auto-updating):** install once from the Chrome Web Store — unlisted link in [docs/chrome.md](https://github.com/oscoDOTblog/dtp-ext/blob/dev/docs/chrome.md)."
+            echo "- **Chrome (unpacked):** unzip \`dtp-ext-chrome-${VERSION}.zip\` and Load unpacked."
           } > release-notes.md
 
           gh release create "v${VERSION}" \
-            "web-ext-artifacts/dtp-os-${VERSION}.xpi" \
-            "web-ext-artifacts/dtp-os-chrome-${VERSION}.zip" \
+            "web-ext-artifacts/dtp-ext-${VERSION}.xpi" \
+            "web-ext-artifacts/dtp-ext-chrome-${VERSION}.zip" \
             --target "$GITHUB_SHA" \
             --prerelease \
             --title "$title" \
@@ -130,9 +130,9 @@ jobs:
             "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates/updates.json") ;;
             *) echo "::error::gecko.update_url ($UPDATE_URL) doesn't point at this repo's updates branch"; exit 1 ;;
           esac
-          xpi="web-ext-artifacts/dtp-os-${VERSION}.xpi"
+          xpi="web-ext-artifacts/dtp-ext-${VERSION}.xpi"
           hash=$(sha256sum "$xpi" | cut -d' ' -f1)
-          link="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/dtp-os-${VERSION}.xpi"
+          link="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/dtp-ext-${VERSION}.xpi"
           mkdir updates-branch
           jq -n --arg id "$ADDON_ID" --arg v "$VERSION" --arg link "$link" --arg hash "sha256:$hash" \
             '{addons: {($id): {updates: [{version: $v, update_link: $link, update_hash: $hash}]}}}' \

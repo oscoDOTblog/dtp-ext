@@ -1,7 +1,7 @@
 * [ ] general
     * [ ] cloud sync for wallpapers/other useful stuff 
 * [ ] settings
-    * [x] set customizable app name (instead of dtp-os) 
+    * [x] set customizable app name (instead of dtp-ext) 
     * [x] set customizable messages for new tab greetings, inspirational quotes
         * [x] have the user input a JSON array, else have like 25 rotating generic greeting messages that are high evergy and inviting
     * [ ] set customizable new tab messages v2

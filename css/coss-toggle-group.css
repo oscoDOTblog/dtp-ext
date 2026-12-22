@@ -1,4 +1,4 @@
-/* coss-aligned ToggleGroup for vanilla DOM (dtp-os has no React/coss runtime).
+/* coss-aligned ToggleGroup for vanilla DOM (dtp-ext has no React/coss runtime).
    Mirrors @coss/toggle-group slots and pressed state. */
 
 [data-slot="toggle-group"] {

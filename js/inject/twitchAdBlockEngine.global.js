@@ -1,5 +1,5 @@
 /*
- * dtp-os Twitch Ad Block engine
+ * dtp-ext Twitch Ad Block engine
  * Vendored from ryanbr/TwitchAdSolutions vaft v68.5.130 (MIT License)
  * https://github.com/ryanbr/TwitchAdSolutions/releases/tag/v68.5.130
  * Source: https://raw.githubusercontent.com/ryanbr/TwitchAdSolutions/v68.5.130/vaft/vaft.user.js
@@ -29,7 +29,7 @@
  */
 
 (function() {
-    // dtp-os runs directly in the MAIN world. Unlike frameElement, comparing
+    // dtp-ext runs directly in the MAIN world. Unlike frameElement, comparing
     // against window.top also detects iframes with a cross-origin parent.
     if (window !== window.top) {
         const _host = document.location.hostname;
@@ -5204,7 +5204,7 @@
             }
             if (data.hasAds) {
                 hideTwitchAdOverlays();
-                // The dtp-os ad-break video overlay (js/inject/twitchVideoAdBreak.global.js)
+                // The dtp-ext ad-break video overlay (js/inject/twitchVideoAdBreak.global.js)
                 // reads these signals: only a break Twitch would show as an ad, not a
                 // clean backup stream.
                 try {

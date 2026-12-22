@@ -1,4 +1,4 @@
-/* dtp-os Bandcamp Streamer loader (ISOLATED world).
+/* dtp-ext Bandcamp Streamer loader (ISOLATED world).
  *
  * Reads hotkey prefs from chrome.storage.local, then injects the MAIN-world
  * player module, which needs direct access to Bandcamp page globals

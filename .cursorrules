@@ -1,4 +1,4 @@
-# dtp-os — Cursor rules
+# dtp-ext — Cursor rules
 
 ## Stack
 - Chrome MV3 extension (vanilla JS modules, no React build step)

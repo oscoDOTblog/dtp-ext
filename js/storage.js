@@ -1,3 +1,4 @@
+// Keep the original name: renaming the database would orphan saved wallpapers.
 const DB_NAME = "dtp-os";
 const DB_VERSION = 1;
 const STORE_NAME = "wallpapers";

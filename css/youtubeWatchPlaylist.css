@@ -1,4 +1,4 @@
-/* Scope the dtp-os palette to the replacement and its return button. */
+/* Scope the dtp-ext palette to the replacement and its return button. */
 .dtp-yt-playlist,
 ytd-playlist-panel-renderer + .dtp-yt-button {
   --dtp-yt-bg: #141415;

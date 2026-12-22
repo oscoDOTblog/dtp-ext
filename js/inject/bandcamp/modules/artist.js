@@ -1,5 +1,5 @@
 /**
- * dtp-os addition (no upstream equivalent): continuous playback for
+ * dtp-ext addition (no upstream equivalent): continuous playback for
  * artist/label discography (.../music) pages.
  *
  * Those pages expose no Bandcamp player object (which is why upstream

@@ -1,13 +1,13 @@
 {
-  "name": "dtp-os",
-  "description": "dtp-os \u2014 new tab home and browser tools",
+  "name": "dtp-ext",
+  "description": "dtp-ext \u2014 new tab home and browser tools",
   "version": "1.2.0",
   "manifest_version": 3,
   "browser_specific_settings": {
     "gecko": {
       "id": "dtp-os@dtp-os",
       "strict_min_version": "140.0",
-      "update_url": "https://raw.githubusercontent.com/oscoDOTblog/dtp-os/updates/updates.json",
+      "update_url": "https://raw.githubusercontent.com/oscoDOTblog/dtp-ext/updates/updates.json",
       "data_collection_permissions": {
         "required": ["none"]
       }
@@ -71,7 +71,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "dtp-os",
+    "default_title": "dtp-ext",
     "default_icon": {
       "48": "assets/48.png",
       "128": "assets/128.png"
