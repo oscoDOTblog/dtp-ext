@@ -1,0 +1,13 @@
+{
+  "addons": {
+    "dtp-ext@dtp-ext": {
+      "updates": [
+        {
+          "version": "1.2.0.24",
+          "update_link": "https://github.com/oscoDOTblog/dtp-ext/releases/download/v1.2.0.24/dtp-ext-1.2.0.24.xpi",
+          "update_hash": "sha256:9c148ee752f50e327c074aca32ec00544271eb170fe715d1e58acd88b86f90c8"
+        }
+      ]
+    }
+  }
+}
