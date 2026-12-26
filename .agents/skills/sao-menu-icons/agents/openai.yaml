@@ -1,0 +1,4 @@
+interface:
+  display_name: "SAO Menu Icons"
+  short_description: "Draw round two-tone SAO-style menu icons"
+  default_prompt: "Use $sao-menu-icons to create SVG menu icons for this app in every state."

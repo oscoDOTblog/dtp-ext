@@ -1,0 +1,184 @@
+.dtp-7tv-launcher {
+  box-sizing: border-box;
+  align-self: center;
+  min-height: 32px;
+  margin-inline-end: 6px;
+  padding-inline: 8px;
+  border: 1px solid #36302a;
+  border-radius: 5px;
+  background: #141415;
+  color: #f4f0e9;
+  cursor: pointer;
+  font: 700 12px/1 system-ui, sans-serif;
+}
+
+.dtp-7tv-launcher:hover,
+.dtp-7tv-launcher[aria-expanded="true"] {
+  background: #2b2115;
+}
+
+.dtp-7tv-picker {
+  box-sizing: border-box;
+  display: none;
+  position: fixed;
+  inset: auto;
+  width: min(320px, calc(100vw - 16px));
+  margin: 0;
+  padding: 10px;
+  border: 1px solid #36302a;
+  border-radius: 8px;
+  background: #101011;
+  color: #f4f0e9;
+  box-shadow: 0 8px 28px #0009;
+  color-scheme: dark;
+  font: 13px/1.4 system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.dtp-7tv-picker:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dtp-7tv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dtp-7tv-header h2,
+.dtp-7tv-results h3,
+.dtp-7tv-status {
+  margin: 0;
+}
+
+.dtp-7tv-header h2 {
+  color: #f4f0e9;
+  font: 750 15px/1.3 system-ui, sans-serif;
+}
+
+.dtp-7tv-header button,
+.dtp-7tv-grid button {
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: #141415;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dtp-7tv-header button {
+  padding: 4px 8px;
+}
+
+.dtp-7tv-picker input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #36302a;
+  border-radius: 5px;
+  background: #141415;
+  color: inherit;
+  font: inherit;
+}
+
+.dtp-7tv-picker input::placeholder,
+.dtp-7tv-status {
+  color: #d5cfc5;
+}
+
+.dtp-7tv-results {
+  min-height: 0;
+  max-height: 245px;
+  overflow-y: auto;
+}
+
+.dtp-7tv-results h3 {
+  padding: 4px 0;
+  color: #f3b75c;
+  font: 700 11px/1.4 system-ui, sans-serif;
+}
+
+.dtp-7tv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.dtp-7tv-grid button {
+  display: grid;
+  grid-template-rows: 32px auto;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px 3px;
+  font: 11px/1.2 ui-monospace, monospace;
+}
+
+.dtp-7tv-grid button:hover,
+.dtp-7tv-header button:hover {
+  border-color: #36302a;
+}
+
+.dtp-7tv-grid img {
+  width: 100%;
+  height: 32px;
+  object-fit: contain;
+}
+
+.dtp-7tv-grid span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dtp-7tv-launcher:focus-visible,
+.dtp-7tv-picker :is(button, input):focus-visible {
+  outline: 2px solid #f3b75c;
+  outline-offset: -2px;
+}
+
+[data-dtp-7tv-chat-source] {
+  display: none !important;
+}
+
+.dtp-7tv-chat-stack {
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.dtp-7tv-chat-layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dtp-7tv-chat-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dtp-7tv-chat-layer :is(picture, img) {
+  display: block;
+}
+
+.dtp-7tv-chat-layer img {
+  width: auto;
+  height: 1.8em;
+  object-fit: contain;
+}
+
+.dtp-7tv-chat-code {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+}

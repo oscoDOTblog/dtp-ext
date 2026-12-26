@@ -1,4 +1,5 @@
 import { buildUploadsPlaylistFromInput } from "./lib/youtubeChannelPlaylist.js";
+import { createYoutubeWatchPlaylistSettingsPanel } from "./youtubeWatchPlaylistSettingsPanel.js";
 
 const HELP_PANEL_ID = "youtube-playlist-help";
 
@@ -133,7 +134,10 @@ export function mountYoutubePlaylistTool(container, { showToast }) {
   panel.appendChild(input);
   panel.appendChild(outputsWrap);
   panel.appendChild(errorEl);
-  container.appendChild(panel);
+  container.append(panel, createYoutubeWatchPlaylistSettingsPanel({
+    id: "popupYoutubeWatchPlaylist",
+    setStatus: showToast,
+  }));
 
   let playlistUrl = "";
 

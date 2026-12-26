@@ -1,6 +1,6 @@
-# dtp-os architecture
+# dtp-ext architecture
 
-dtp-os is a **Manifest V3 browser extension** that replaces the browser’s default new tab page with a full-viewport page embedding an external web app. The repo lives under [oscoDOTblog/dtp-os](https://github.com/oscoDOTblog/dtp-os) and is derived from [buildspace/buildspace-os](https://github.com/buildspace/buildspace-os), with a background-script fix for Opera and other Chromium browsers that use a shared start page URL.
+dtp-ext is a **Manifest V3 browser extension** that replaces the browser’s default new tab page with a full-viewport page embedding an external web app. The repo lives under [oscoDOTblog/dtp-ext](https://github.com/oscoDOTblog/dtp-ext) and is derived from [buildspace/buildspace-os](https://github.com/buildspace/buildspace-os), with a background-script fix for Opera and other Chromium browsers that use a shared start page URL.
 
 End-user install steps remain in the root [README.md](../README.md). This document describes how the extension works internally and how to customize or maintain it.
 
@@ -42,7 +42,7 @@ flowchart LR
 |-------------|-----------|--------|
 | Open a new tab (typical Chrome/Edge) | `tab_override.html` + `js/newtab.js` | Embed or wallpaper UI per saved `displayMode` |
 | Click toolbar icon | `popup.html` + `js/popup.js` | Tool launcher list; pick a tool to open its panel |
-| Right-click a page | `js/inject/copySectionEngine.global.js` via `background.js` | dtp-os menu copies the clicked section, main content, or whole page |
+| Right-click a page | `js/inject/copySectionEngine.global.js` via `background.js` | dtp-ext menu copies the clicked section, main content, or whole page |
 | Click the floating page button | `js/inject/copySectionEngine.global.js` | Copies main content in one click |
 | Wallpaper mode, images saved | `pickRandomWallpaperId()` on load | Random full-viewport background |
 | New tab via shared start page (`chrome://startpageshared/…`) | `background.js` listens and redirects | Same `tab_override.html` experience |
@@ -52,7 +52,7 @@ User guide for wallpapers: [wallpapers.md](./wallpapers.md).
 ## Repository layout
 
 ```
-dtp-os/
+dtp-ext/
 ├── manifest.json       # Extension metadata, permissions, new-tab override, toolbar popup
 ├── background.js       # Service worker: shared-start-page redirect
 ├── popup.html          # Toolbar popup shell (tool launcher + tool panels)
@@ -79,8 +79,13 @@ dtp-os/
 │   │   ├── formInjectClient.js       # activeTab + scripting bridge for Form Inject
 │   │   ├── twitchAdBlockSettings.js  # Twitch Ad Block enable flag (chrome.storage.local)
 │   │   ├── twitchAdBlockMeta.js      # Vendored vaft version + last-updated date
-│   │   ├── twitchAdBlockRegistration.js # Dynamic MAIN-world content script registration
+│   │   ├── twitchAdBlockRegistration.js # Dynamic MAIN-world engine + ISOLATED-world bridge registration
 │   │   ├── twitchAdBlockUpdateClient.js # On-demand GitHub release check
+│   │   ├── twitchEmoteRegistration.js # Twitch Emotes (7TV) enable flag + ISOLATED-world registration
+│   │   ├── twitchEmoteCatalog.js     # 7TV emote catalog (global + channel) via api.7tv.app
+│   │   ├── twitchVideoCatalog.js     # Refresh/check YouTube catalog jobs + ad-break video picker
+│   │   ├── bandcampStreamerSettings.js # Bandcamp Streamer enable flag + hotkey prefs (chrome.storage.local)
+│   │   ├── bandcampStreamerRegistration.js # Dynamic ISOLATED-world loader registration
 │   │   ├── emojiSearch.js            # Shared emoji query normalize/filter helpers
 │   │   ├── emojiAutocompleteSettings.js # Emoji autocomplete enable flag (default on)
 │   │   ├── emojiAutocompleteRegistration.js # Dynamic ISOLATED-world content script registration
@@ -97,13 +102,22 @@ dtp-os/
 │   ├── inject/
 │   │   ├── formInjectEngine.global.js # In-page scan/fill engine (injected via scripting)
 │   │   ├── twitchAdBlockEngine.global.js # Vendored vaft engine (Twitch ad blocking)
+│   │   ├── twitchVideoAdBreak.global.js # MAIN-world overlay: YouTube over blank ad breaks
+│   │   ├── twitchVideoAdBreakBridge.global.js # ISOLATED bridge: posts catalog + play flag into the page
+│   │   ├── twitchEmoteChat.global.js # ISOLATED 7TV emote renderer for live chat
+│   │   ├── twitchEmotes.global.js    # ISOLATED 7TV emote picker beside the chat composer
+│   │   ├── bandcampLoader.global.js # ISOLATED loader: reads prefs, injects MAIN-world bandcamp/init.js
+│   │   ├── bandcamp/               # Vendored bandcamp-streamer page-world modules + CSS (incl. dtp-ext-only modules/artist.js)
 │   │   ├── emojiAutocompleteEngine.global.js # In-page :query emoji autocomplete
 │   │   └── copySectionEngine.global.js # In-page region detection + Markdown serializer
 │   ├── formInject.js        # Form Inject popup tool
-│   ├── twitchAdBlock.js     # Twitch Ad Block popup tool
+│   ├── twitchAdBlock.js     # Twitch Ad Block popup tool (blocker, 7TV, ad-break video, catalog)
+│   ├── twitchVideoCatalogPanel.js # Video catalog refresh form mounted inside the Twitch panel
 │   ├── copySection.js       # Copy Section popup tool
+│   ├── bandcampStreamer.js     # Bandcamp Streamer popup tool (enable toggle + hotkey remap)
+│   ├── bandcampStreamerSettingsPanel.js # Bandcamp toggle for Settings (popup + new tab)
 │   ├── applyCopilotTool.js  # Apply Copilot CDP status + relaunch helper
-│   ├── videodlCookiesTool.js # Push YouTube cookies to local VideoDL
+│   ├── videodlCookiesTool.js # Push YouTube cookies to VideoDL (loopback or https)
 │   ├── emojiAutocompleteSettingsPanel.js # Settings toggle UI for emoji autocomplete
 │   ├── copySectionSettingsPanel.js # Settings toggle + format UI for Copy Section
 │   ├── storage.js           # IndexedDB wallpaper blobs
@@ -151,7 +165,7 @@ Short option lists use ToggleGroup rather than a Select popup, following the cos
 - **Toolbar action**: `action.default_popup` points at `popup.html` for the browser-tools launcher.
 - **Icons**: `assets/48.png` and `assets/128.png` for the extension listing and toolbar.
 
-Display name and description are branded **dtp-os**.
+Display name and description are branded **dtp-ext**.
 
 ### `tab_override.html`, `css/newtab.css`, `js/newtab.js`
 
@@ -169,16 +183,17 @@ To point the embed at a different home, change the iframe `src` in `tab_override
 
 Clicking the toolbar icon opens a compact popup separate from the new tab page.
 
-1. **Tool list** — Always shown when the popup opens. Emojis, YouTube Playlist, Video Downloader, VideoDL Cookies, Cloudflare Docker, Currency Converter, Points Conversion, Form Inject, Twitch Ad Block, Copy Section, Apply Copilot (implemented); Colors (stub marked “Soon”).
+1. **Tool list** — Always shown when the popup opens. Emojis, YouTube Playlist, Video Downloader, VideoDL Cookies, Cloudflare Docker, Currency Converter, Points Conversion, Form Inject, Twitch Ad Block, Copy Section, Apply Copilot, Bandcamp Streamer (implemented); Colors (stub marked “Soon”).
 2. **Emojis picker** — Search bar and scrollable emoji grid with client-side filter. Clicking an emoji copies it to the clipboard, shows a brief toast, then closes the popup.
 3. **YouTube Playlist** — Paste channel page source, URL, or `UC...` ID; live-builds uploads playlist URL (`UC` → `UU`); copy and open in YouTube. Client-only (`js/lib/youtubeChannelPlaylist.js`).
 4. **Video Downloader** — Paste a social URL; polls sway-sls Lambda (`js/lib/videodlClient.js`), then fetches the signed file and triggers a browser download.
 5. **Cloudflare Docker** — Paste `docker run ...`; inserts `-d --restart unless-stopped` after `docker run`; copy converted command.
 6. **Form Inject** — Scan or fill form fields on the active tab. Named mock-data profiles and fill mode are configured under **Settings** (popup or new tab gear → Form Inject); the popup can switch the active profile before fill. **Auto** fills only fields with a known profile/default/preset value and leaves unknowns blank; **Generic only** invents values for recognized field types (email, phone, name, …) but still skips free-text/essay questions and unrecognized fields.
-7. **Twitch Ad Block** — Toggle in-stream and overlay ad blocking on `*.twitch.tv`. When enabled, registers a MAIN-world `document_start` content script with the vendored **vaft** engine from [ryanbr/TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions). Shows vendored version, last-updated date, and an on-demand “Check for updates” button against the GitHub releases API. Users must refresh open Twitch tabs after toggling.
+7. **Twitch Ad Block** — Toggle live-stream, replay, and overlay ad blocking on Twitch, including embedded live players. When enabled, registers a MAIN-world `document_start` content script with the vendored **vaft** engine from [ryanbr/TwitchAdSolutions](https://github.com/ryanbr/TwitchAdSolutions). Shows the bundled version and date and checks GitHub for newer releases on demand. The same panel has two more controls: an opt-in **7TV emotes** setting for rendering global and channel emotes in live chat plus a picker that inserts their names into the chat draft, and a **Play YouTube during blank ad breaks** toggle (on by default) that overlays a random saved video over the blank player — the embed mounts inside Twitch's player container itself, so chat and navigation stay visible, with an info panel in the top-left corner showing the break message, an "Open on YouTube" link, the live countdown, and the ✕ Stop button beneath it. **Refresh video catalog** fills the video list used for that overlay from a YouTube channel through VideoDL (loopback or your own https host). **Preview ad break** shows that overlay on the active Twitch tab as a 30-second demo — the popup asks the background, which relays a force message through the ISOLATED bridge to the overlay's MAIN-world forced state; the caption counts down and the ✕ Stop button quits the overlay early (a dismissed break stays hidden until the stream resumes or a new preview starts), and the forced preview also hides itself when its countdown reaches zero. Reload open Twitch pages after changing any of these settings.
 8. **Emoji Autocomplete** (Settings) — On by default. When enabled, registers an ISOLATED-world `document_idle` content script on `http://*/*` and `https://*/*` that shows emoji suggestions while typing `:query` in native `input`/`textarea` fields. Toggle under **Settings** (popup or new tab). Refresh open tabs after toggling.
-9. **Copy Section** — Copies a page region to the clipboard as Markdown (default) or plain text. Buttons for **Copy main content** and **Copy whole page** act on the active tab and show a character count plus a preview. In the page itself, a floating copy button sits in a configurable corner and a right-click menu (**dtp-os → Copy this section / Copy main content / Copy whole page**) covers the rest. Format, the right-click toggle, the button toggle, and the button corner live under **Settings**.
-10. **VideoDL Cookies** — Reads YouTube/Google cookies from this Chrome profile (`chrome.cookies`, optional permission), converts them to Netscape format, and POSTs the file to local VideoDL at `http://127.0.0.1:8545/cookies/upload`. **Sync now** plus optional 6-hour auto-sync (`chrome.alarms`). Status shows reachability, last sync time, and cookie count — never cookie values. API URL must be loopback (`127.0.0.1` or `localhost`).
+9. **Copy Section** — Copies a page region to the clipboard as Markdown (default) or plain text. Buttons for **Copy main content** and **Copy whole page** act on the active tab and show a character count plus a preview. In the page itself, a floating copy button sits in a configurable corner and a right-click menu (**dtp-ext → Copy this section / Copy main content / Copy whole page**) covers the rest. Format, the right-click toggle, the button toggle, and the button corner live under **Settings**.
+10. **VideoDL Cookies** — Reads YouTube/Google cookies from this Chrome profile (`chrome.cookies`, optional permission), converts them to Netscape format, and POSTs the file to VideoDL at `<api-url>/cookies/upload`. **Sync now** plus optional 6-hour auto-sync (`chrome.alarms`). Status shows reachability, last sync time, and cookie count — never cookie values. The API URL defaults to the hosted VideoDL (`https://videodl.waifu.bond/api`). It must be loopback `http://127.0.0.1`/`http://localhost` or any `https://` host (plain http is only allowed on loopback, where it never leaves the machine). A path prefix is kept, so hosted VideoDL — which serves the API under `/api` while the gateway sends the site root to the web UI — is entered with the `/api` suffix.
+11. **Bandcamp Streamer** — Ports [bandcamp-streamer](https://github.com/aflowofcode/bandcamp-streamer) (vendored page-world code under `js/inject/bandcamp/`, upstream credit retained). When `bandcampStreamerEnabled` is true, registers an ISOLATED-world `document_idle` loader on `*://*.bandcamp.com/*` that reads hotkey prefs from `chrome.storage.local` and injects the MAIN-world player module — MAIN-world injection is required because the player drives Bandcamp's own page globals (`playerview`, `collectionPlayer`, `BCEvents`). Covers feed autoplay, collection/wishlist continuous play with shuffle/reverse/bulk-load, release-page hotkeys, a **dtp-ext-only** artist-page player (`modules/artist.js`) that lazily fetches each release's embedded `data-tralbum` JSON for stream URLs and drives a native `Audio` element, and a **dtp-ext-only** release-page bar (`modules/release.js`, shared `modules/bar.js`) driving the native player. Both bars share one dtp-tunes-style component with cover art, seek, volume, queue panel, and MP3 download (page-exposed stream URLs tagged with title/artist/album/year/track/cover in an offscreen extension document, with Chrome downloads handled by the service worker and a raw-stream fallback). The download button opens a small menu where a second "Whole album" entry (dtp-ext-only, album pages only — not `/track/`) stages every tagged track in the offscreen document and returns them as one `Artist - Album.zip` (stored-entry zip built in-page from blob URLs, with the album cover included as `cover.jpg`); per-request results echo back to the page via a `reqId`, driving a spinning download button, status text, and a top-edge progress strip with byte-level percent — and (artist only) shuffle plus repeat off/all/one. Bandcamp's native collection player plus both bars are dark-themed after dtp-tunes with a light-mode toggle and selectable accent in the popup tool; hotkey remapping lives there too, and the enable toggle plus a download-button toggle (on by default; gates the bar's download button) also appear under Settings. Hotkey remapping lives in the popup tool; the enable toggle also appears under Settings. Styling parity with dtp-tunes (tokens, menus, buttons, sliders) is audited in `docs/dtp-tunes-parity.md`.
 
 Each tool exports a `mount*Tool(container, { showToast, hideToast })` function; `js/popup.js` routes by tool id and runs cleanup when navigating back.
 
@@ -188,13 +203,17 @@ Each tool exports a `mount*Tool(container, { showToast, hideToast })` function; 
 
 | Store | Key / shape | Contents |
 |-------|-------------|----------|
-| IndexedDB `dtp-os` / `wallpapers` | `id` | `{ id, blob, mimeType, addedAt }` |
+| IndexedDB `dtp-ext` / `wallpapers` | `id` | `{ id, blob, mimeType, addedAt }` — records from the old `dtp-os` database are moved here on first open |
 | `chrome.storage.local` | `displayMode` | `"embed"` \| `"wallpaper"` |
 | `chrome.storage.local` | `wallpaperOrder` | `string[]` of IDs (gallery order) |
 | `chrome.storage.local` | `copySectionEnabled` | `boolean` (default on) — right-click menu + floating button |
 | `chrome.storage.local` | `copySectionFormat` | `"markdown"` \| `"plain"` |
 | `chrome.storage.local` | `copySectionButtonEnabled` | `boolean` (default on) — floating button |
 | `chrome.storage.local` | `copySectionButtonCorner` | `"bottom-left"` (default) \| `"bottom-right"` \| `"top-right"` \| `"top-left"` |
+| `chrome.storage.local` | `twitchAdBlockEnabled` | `boolean` (default off) — vaft engine + ad-break bridge |
+| `chrome.storage.local` | `twitchEmotesEnabled` | `boolean` (default off) — 7TV chat renderer + picker |
+| `chrome.storage.local` | `twitchVideoBreakPlayEnabled` | `boolean` (default on) — YouTube overlay over blank ad breaks |
+| `chrome.storage.local` | `twitchVideoCatalogState` | `{ catalog: { channelUrl, refreshedAt, entries: [{ id, durationSeconds }] }, refresh, error }` — video IDs/durations only |
 | `chrome.storage.local` | `videodlCookieSettings` | `{ videodlCookieApiUrl, videodlCookieAutoSync, videodlCookieIntervalMinutes }` |
 | `chrome.storage.local` | `videodlCookieSyncState` | `{ lastSyncedAt, cookieCount, lastError, signedIn }` — no cookie values |
 
@@ -205,7 +224,7 @@ Upload rules: JPEG/PNG/WebP, max 5 MB per file, max 50 images. `syncWallpaperOrd
 ES module (`"type": "module"` in `manifest.json`). Responsibilities:
 
 1. **Shared start page redirect** — Handles Chromium variants that initially open `chrome://startpageshared/` instead of going straight to the overridden new tab document.
-2. **Twitch Ad Block sync** — On install, startup, `chrome.storage.onChanged`, and popup message `dtp-twitch-adblock-sync`, calls `syncTwitchAdBlockRegistration()` to register or unregister the vaft content script on `*.twitch.tv`.
+2. **Twitch Ad Block sync** — On install, startup, and storage changes, syncs vaft content script registration to the saved setting. Popup toggles use `dtp-twitch-adblock-sync` to register or unregister the script (and the ad-break bridge that follows it) before saving the new setting. Also wakes alarm `dtp-twitch-video-catalog-refresh` and answers `dtp-twitch-video-catalog-start` / `dtp-twitch-video-catalog-check` for the video catalog refresh.
 3. **Emoji Autocomplete sync** — On install, startup, `chrome.storage.onChanged`, and message `dtp-emoji-autocomplete-sync`, calls `syncEmojiAutocompleteRegistration()` to register or unregister the ISOLATED-world `:query` picker on `http://*/*` / `https://*/*`. Enabled by default (`emojiAutocompleteEnabled !== false`).
 4. **Form Inject relay** — Handles `dtp-form-inject` messages for tab script injection.
 5. **Copy Section sync** — On install, startup, `chrome.storage.onChanged`, and message `dtp-copy-section-sync`, calls `syncCopySectionRegistration()` to register or unregister both the ISOLATED-world content script and the `chrome.contextMenus` items. Enabled by default (`copySectionEnabled !== false`).
@@ -234,16 +253,21 @@ This logic was added to support **Opera and other Chromium browsers** (see commi
 | `alarms` | VideoDL Cookies: wake the service worker for optional 6-hour auto-sync |
 | `optional_permissions` (`cookies`) | VideoDL Cookies: read YouTube/Google cookies after the user grants access on Sync / auto-sync enable |
 | `host_permissions` (`http://*/*`, `https://*/*`) | Emoji Autocomplete: register ISOLATED-world content script when enabled (default on) |
-| `host_permissions` (`http://127.0.0.1/*`, `http://localhost/*`) | VideoDL Cookies and Apply Copilot: loopback fetches |
+| `host_permissions` (`http://127.0.0.1/*`, `http://localhost/*`) | VideoDL Cookies, Apply Copilot, and the Twitch video catalog: loopback fetches |
 | `host_permissions` (API Gateway + `*.amazonaws.com`) | Video Downloader: start/poll Lambda jobs and fetch signed S3 download URLs |
-| `host_permissions` (`*://*.twitch.tv/*`) | Twitch Ad Block: register MAIN-world content script when enabled |
+| `host_permissions` (`*://*.twitch.tv/*`) | Twitch Ad Block + Twitch Emotes: register MAIN-world and ISOLATED-world content scripts when enabled |
+| `host_permissions` (`*://*.bandcamp.com/*`) | Bandcamp Streamer: register ISOLATED-world loader + inject MAIN-world player module and CSS when enabled |
 | `host_permissions` (`https://api.github.com/*`) | Twitch Ad Block: on-demand check for newer vaft releases |
 
 Form Inject uses `chrome.scripting.executeScript` with `js/inject/formInjectEngine.global.js` only when the user invokes Scan or Fill from the popup. It does not register persistent content scripts.
 
-Dynamic content scripts (Emoji Autocomplete, Twitch Ad Block, Copy Section) use `js/lib/contentScriptRegistration.js`: `getRegisteredContentScripts` → `updateContentScripts` when the id already exists (common after reload with `persistAcrossSessions`), otherwise `registerContentScripts`, with a fallback to update on duplicate-id races. Each script id is serialized through a queue.
+Dynamic content scripts (Emoji Autocomplete, Twitch Ad Block + its bridge, Twitch Emotes, Copy Section) use `js/lib/contentScriptRegistration.js`: `getRegisteredContentScripts` → `updateContentScripts` when the id already exists (common after reload with `persistAcrossSessions`), otherwise `registerContentScripts`, with a fallback to update on duplicate-id races. Each script id is serialized through a queue.
 
-**Twitch Ad Block** uses `chrome.scripting.registerContentScripts` (not static manifest `content_scripts`) so the vaft engine is injected only when `twitchAdBlockEnabled` is true. The script runs in the page **MAIN** world at `document_start` to hook Twitch Web Workers before the player initializes. Vendored from `ryanbr/TwitchAdSolutions` tag `v68.4.0`; bump `VENDORED_VERSION` and `VENDORED_DATE` in `js/lib/twitchAdBlockMeta.js` when re-vendoring `js/inject/twitchAdBlockEngine.global.js`.
+**Twitch Ad Block** uses `chrome.scripting.registerContentScripts` to inject the vaft engine only when enabled. The script runs in the page **MAIN** world at `document_start` to hook Twitch Web Workers before the player initializes. `allFrames` lets the script reach Twitch player iframes; the engine skips other nested Twitch pages and clips. The same registration adds `js/inject/twitchVideoAdBreak.global.js`, which reads the `window.DtpTwitchAdBreakSignals` events vaft emits with each ad-break state update and, when every backup stream is ad-laden, overlays a muted YouTube embed over the player until the break ends (`hasAds: false`). An ISOLATED-world companion (`dtp-twitch-video-ad-break-bridge`, same enabled flag) posts the saved catalog and play flag into the page over `window.postMessage` — `chrome.storage` is not reachable from the MAIN world. The engine is vendored from `ryanbr/TwitchAdSolutions` tag `v68.5.130`. When replacing `js/inject/twitchAdBlockEngine.global.js` with a newer `vaft/vaft.user.js`, retain the MIT notice, the `window.top` frame check for extension injection, and the `DtpTwitchAdBreakSignals` calls in `updateAdblockBanner`, then update `VENDORED_VERSION` and `VENDORED_DATE` in `js/lib/twitchAdBlockMeta.js`.
+
+**Twitch Emotes** registers isolated scripts on Twitch independently of vaft and Emoji Autocomplete. When chat loads, the scripts request public emote sets from `api.7tv.app`; images come from `cdn.7tv.app`. A short MAIN-world lookup reads the public channel ID from Twitch chat's React props; if Twitch changes those props, global emotes still load. The renderer matches whole, case-sensitive emote names in plain chat text as messages arrive. The picker shares the same catalog and inserts emote names into Slate without sending a message.
+
+**Twitch video catalog** uses the API URL configured under VideoDL Cookies (loopback or https; it does not request or sync cookies) and shares its reachability with that tool. **Refresh video catalog** queues a metadata-only YouTube channel scan on VideoDL (`POST /youtube/catalog`; requires a VideoDL build with catalog support). The background polls the job via alarm `dtp-twitch-video-catalog-refresh` even if the popup closes and saves the video IDs, durations, and refresh time to `chrome.storage.local` under `twitchVideoCatalogState`. Failed refreshes preserve the last saved catalog. During a blank ad break the overlay picks a random video long enough for the break, starting before its end, and embeds `www.youtube.com/embed/<id>` (muted, so the browser permits autoplay). No YouTube API key is used.
 
 **Copy Section** uses the same dynamic registration pattern, registering the engine in the **ISOLATED** world at `document_idle` on all frames of `http`/`https` pages plus a `chrome.contextMenus` group. The persistent script exists only to record the `contextmenu` event target, which the menu-click handler needs to know *which* element was right-clicked — `contextMenus.onClicked` does not report it. On a tab loaded before the feature was enabled there is no recorded target, so **Copy this section** degrades to main-content detection until the tab is refreshed.
 
@@ -263,7 +287,7 @@ Clipboard writes take the reliable path per caller: the popup receives the extra
 
 **VideoDL Cookies** is a popup-only helper for local `dtp-videodl`. Cookie values are never logged, never shown in the UI, and are POSTed only to a validated loopback VideoDL origin (`http://127.0.0.1` or `http://localhost`). The optional `cookies` permission is requested on the user’s first Sync or auto-sync enable so other tools keep working if it is declined.
 
-Other popup tools remain clipboard-only or fetch remote APIs. Risk surface includes: embedded iframe content, tab URL inspection in the service worker, locally stored user images in IndexedDB, clipboard writes from popup tools (user-initiated), outbound `fetch` to the video-download API when the user starts a download, DOM writes to form fields on the active tab when Form Inject is used, page-context script injection on Twitch when Twitch Ad Block is enabled, reading/writing text in focused form fields when Emoji Autocomplete is enabled, and (after optional grant) reading YouTube/Google cookies to push them to local VideoDL.
+Other popup tools remain clipboard-only or fetch remote APIs. Risk surface includes: embedded iframe content, tab URL inspection in the service worker, locally stored user images in IndexedDB, clipboard writes from popup tools (user-initiated), outbound `fetch` to the video-download API when the user starts a download, DOM writes to form fields on the active tab when Form Inject is used, page-context script injection on Twitch when Twitch Ad Block is enabled, a `www.youtube.com/embed` iframe over the Twitch player during blank ad breaks when the video toggle is on, reading/writing text in focused form fields when Emoji Autocomplete is enabled, and (after optional grant) reading YouTube/Google cookies to push them to the configured VideoDL server (loopback or https).
 
 Users must **keep** the extension’s new-tab override when prompted (“page was changed by … extension”); declining disables the override.
 
@@ -285,7 +309,7 @@ Users must **keep** the extension’s new-tab override when prompted (“page wa
 ## Testing locally
 
 1. Enable **Developer mode** in the browser’s Extensions page.
-2. **Load unpacked** and select the `dtp-os` directory (folder must contain `manifest.json`).
+2. **Load unpacked** and select the `dtp-ext` directory (folder must contain `manifest.json`).
 3. Open a **new tab** and confirm the prompt to keep the extension’s new tab page.
 4. Click the **toolbar icon** and confirm the popup opens to the tool list every time.
 5. On Opera or a browser that uses the shared start page, confirm redirect to the iframe page (watch service worker logs in the extension’s “Inspect views: service worker” if needed).
@@ -294,7 +318,7 @@ There are no automated tests in this repo.
 
 ## Relationship to DTP
 
-The **dtp** parent folder also contains projects such as `dtp-videodl` (desktop/web tooling). **dtp-os** is separate: a lightweight browser shell for a fixed “home” URL on every new tab, not a Node/Python app. The VideoDL Cookies tool is the one cross-link: it can push this Chrome profile’s YouTube cookies to a loopback VideoDL API. Renaming or repointing the embedded URL is the main way to align this extension with DTP or osco branding without changing extension architecture.
+The **dtp** parent folder also contains projects such as `dtp-videodl` (desktop/web tooling). **dtp-ext** is separate: a lightweight browser shell for a fixed “home” URL on every new tab, not a Node/Python app. The VideoDL Cookies tool is the one cross-link: it can push this Chrome profile’s YouTube cookies to a loopback VideoDL API. Renaming or repointing the embedded URL is the main way to align this extension with DTP or osco branding without changing extension architecture.
 
 ## References
 

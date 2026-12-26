@@ -1,5 +1,5 @@
 /**
- * dtp-os emoji autocomplete — native input/textarea :query picker.
+ * dtp-ext emoji autocomplete — native input/textarea :query picker.
  * Expects globalThis.DTP_EMOJI_LIST from emojiData.global.js.
  */
 (function () {

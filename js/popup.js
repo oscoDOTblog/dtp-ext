@@ -10,6 +10,8 @@ import { mountFormInjectTool } from "./formInject.js";
 import { mountTwitchAdBlockTool } from "./twitchAdBlock.js";
 import { mountApplyCopilotTool } from "./applyCopilotTool.js";
 import { mountVideodlCookiesTool } from "./videodlCookiesTool.js";
+import { mountBandcampStreamerTool } from "./bandcampStreamer.js";
+import { mountSettingsTool } from "./settingsTool.js";
 import { TOOLS } from "./toolSettings.js";
 import { getToolIconPath } from "./toolIcons.js";
 import {
@@ -31,7 +33,9 @@ const TOOL_DEFINITIONS = [
   { id: TOOLS.TWITCH_AD_BLOCK, label: "Twitch Ad Block", implemented: true },
   { id: TOOLS.VIDEO_DOWNLOADER, label: "Video Downloader", implemented: true },
   { id: TOOLS.VIDEODL_COOKIES, label: "VideoDL Cookies", implemented: true },
+  { id: TOOLS.BANDCAMP_STREAMER, label: "Bandcamp Streamer", implemented: true },
   { id: TOOLS.YOUTUBE_PLAYLIST, label: "YouTube Playlist", implemented: true },
+  { id: TOOLS.SETTINGS, label: "Settings", implemented: true },
 ];
 
 const toolListView = document.getElementById("toolListView");
@@ -59,6 +63,8 @@ const TOOL_MOUNTERS = {
   [TOOLS.FORM_INJECT]: mountFormInjectTool,
   [TOOLS.TWITCH_AD_BLOCK]: mountTwitchAdBlockTool,
   [TOOLS.VIDEODL_COOKIES]: mountVideodlCookiesTool,
+  [TOOLS.BANDCAMP_STREAMER]: mountBandcampStreamerTool,
+  [TOOLS.SETTINGS]: mountSettingsTool,
 };
 
 function showToast(message, isError = false) {
@@ -84,6 +90,7 @@ function showToolList() {
   toolPanelView.hidden = true;
   toolListView.hidden = false;
   hideToast();
+  updateScrollFade();
 }
 
 function showToolPanel(toolId) {
@@ -97,6 +104,19 @@ function showToolPanel(toolId) {
   toolPanelView.hidden = false;
   toolPanelTitle.textContent = tool.label;
   toolPanelContent.replaceChildren();
+
+  // The open tool's icon in its selected (amber disc) state.
+  let panelIcon = toolPanelView.querySelector(".tool-panel-icon");
+  if (!panelIcon) {
+    panelIcon = document.createElement("img");
+    panelIcon.className = "tool-panel-icon";
+    panelIcon.alt = "";
+    panelIcon.width = 24;
+    panelIcon.height = 24;
+    panelIcon.decoding = "async";
+    toolPanelTitle.before(panelIcon);
+  }
+  panelIcon.src = getToolIconPath(tool.id, "selected");
 
   const mounter = TOOL_MOUNTERS[toolId];
   if (mounter) {
@@ -168,7 +188,9 @@ function renderToolList() {
 
     const icon = document.createElement("img");
     icon.className = "tool-button-icon";
-    icon.src = getToolIconPath(tool.id);
+    // "light" state: amber glyph on a charcoal disc — the golden rest look
+    // that matches the Motion Lab accent.
+    icon.src = getToolIconPath(tool.id, "light");
     icon.alt = "";
     icon.width = 22;
     icon.height = 22;
@@ -198,7 +220,23 @@ function renderToolList() {
     item.appendChild(row);
     toolList.appendChild(item);
   }
+
+  updateScrollFade();
 }
+
+// Fade the tool list's bottom edge while more rows are below the fold
+// (styled by #toolListView.has-more-below in popup.css).
+function updateScrollFade() {
+  requestAnimationFrame(() => {
+    const moreBelow =
+      toolList.scrollHeight > toolList.clientHeight &&
+      toolList.scrollTop + toolList.clientHeight < toolList.scrollHeight - 1;
+    toolListView.classList.toggle("has-more-below", moreBelow);
+  });
+}
+
+toolList.addEventListener("scroll", updateScrollFade, { passive: true });
+window.addEventListener("resize", updateScrollFade);
 
 backButton.addEventListener("click", () => {
   showToolList();

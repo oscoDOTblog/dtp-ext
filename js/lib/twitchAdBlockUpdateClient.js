@@ -1,4 +1,7 @@
-import { VENDORED_VERSION } from "./twitchAdBlockMeta.js";
+import {
+  TWITCH_AD_BLOCK_RELEASES_URL,
+  VENDORED_VERSION,
+} from "./twitchAdBlockMeta.js";
 
 const RELEASES_URL =
   "https://api.github.com/repos/ryanbr/TwitchAdSolutions/releases/latest";
@@ -37,6 +40,7 @@ export async function checkForVaftUpdate() {
     headers: {
       Accept: "application/vnd.github+json",
     },
+    signal: AbortSignal.timeout(10000),
   });
 
   if (!response.ok) {
@@ -46,14 +50,14 @@ export async function checkForVaftUpdate() {
   const data = await response.json();
   const latest = data.tag_name;
 
-  if (!latest) {
-    throw new Error("GitHub response did not include a release tag.");
+  if (typeof latest !== "string" || !/^v\d+\.\d+\.\d+$/.test(latest)) {
+    throw new Error("GitHub response did not include a valid vaft release tag.");
   }
 
   return {
     latest,
     current: VENDORED_VERSION,
     isNewer: compareSemver(latest, VENDORED_VERSION) > 0,
-    releaseUrl: data.html_url ?? "https://github.com/ryanbr/TwitchAdSolutions/releases",
+    releaseUrl: `${TWITCH_AD_BLOCK_RELEASES_URL}/tag/${latest}`,
   };
 }

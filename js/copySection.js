@@ -1,13 +1,6 @@
 import { extractFromActiveTab } from "./lib/copySectionClient.js";
 import { createCossButton } from "./lib/cossButton.js";
-import { createCossField, createCossFieldLabel } from "./lib/cossField.js";
-import { createCossToggleGroup } from "./lib/cossToggleGroup.js";
-import {
-  COPY_SECTION_FORMAT_OPTIONS,
-  DEFAULT_COPY_SECTION_FORMAT,
-  getCopySectionFormat,
-  setCopySectionFormat,
-} from "./lib/copySectionSettings.js";
+import { createCopySectionSettingsPanel } from "./copySectionSettingsPanel.js";
 
 const PREVIEW_LIMIT = 600;
 
@@ -25,24 +18,7 @@ export function mountCopySectionTool(container, { showToast }) {
   const desc = document.createElement("p");
   desc.className = "tool-form-desc";
   desc.textContent =
-    "Grabs readable text from the active tab, skipping nav, sidebars, and footers. Pages also get a floating copy button and a dtp-os right-click menu.";
-
-  const formatField = createCossField();
-  const formatLabel = createCossFieldLabel({
-    text: "Format",
-    id: "copySectionFormatLabel",
-  });
-  const formatGroup = createCossToggleGroup({
-    items: COPY_SECTION_FORMAT_OPTIONS.map((option) => ({
-      value: option.value,
-      label: option.label,
-    })),
-    value: DEFAULT_COPY_SECTION_FORMAT,
-    ariaLabel: "Format",
-    onChange: onFormatChange,
-  });
-  formatGroup.element.setAttribute("aria-labelledby", formatLabel.id);
-  formatField.append(formatLabel, formatGroup.element);
+    "Grabs readable text from the active tab, skipping nav, sidebars, and footers. Pages also get a floating copy button and a dtp-ext right-click menu. Settings are below.";
 
   const actions = document.createElement("div");
   actions.className = "tool-actions-row";
@@ -69,7 +45,17 @@ export function mountCopySectionTool(container, { showToast }) {
   preview.className = "tool-output copy-section-preview";
   preview.hidden = true;
 
-  panel.append(desc, formatField, actions, statusEl, preview);
+  const settingsPanel = createCopySectionSettingsPanel({
+    ids: {
+      enabled: "toolCopySectionEnabled",
+      button: "toolCopySectionButton",
+      format: "toolCopySectionFormat",
+      corner: "toolCopySectionCorner",
+    },
+    setStatus: showToast,
+  });
+
+  panel.append(desc, actions, statusEl, preview, settingsPanel);
   container.appendChild(panel);
 
   let isRunning = false;
@@ -78,7 +64,6 @@ export function mountCopySectionTool(container, { showToast }) {
     isRunning = busy;
     mainBtn.disabled = busy;
     pageBtn.disabled = busy;
-    formatGroup.setDisabled(busy);
   }
 
   function renderResult(result) {
@@ -117,13 +102,6 @@ export function mountCopySectionTool(container, { showToast }) {
     }
   }
 
-  // Hoisted: referenced by the toggle group above
-  function onFormatChange(value) {
-    setCopySectionFormat(value).catch(() => {
-      showToast("Could not save the format preference.", true);
-    });
-  }
-
   function onMainClick() {
     copy("main");
   }
@@ -135,12 +113,9 @@ export function mountCopySectionTool(container, { showToast }) {
   mainBtn.addEventListener("click", onMainClick);
   pageBtn.addEventListener("click", onPageClick);
 
-  getCopySectionFormat()
-    .then((saved) => formatGroup.setValue(saved))
-    .catch(() => formatGroup.setValue(DEFAULT_COPY_SECTION_FORMAT));
-
   return () => {
     mainBtn.removeEventListener("click", onMainClick);
     pageBtn.removeEventListener("click", onPageClick);
+    settingsPanel.cleanup?.();
   };
 }

@@ -1,5 +1,6 @@
 import { EMOJI_LIST } from "./emoji-data.js";
 import { filterEmojis } from "./lib/emojiSearch.js";
+import { createEmojiAutocompleteSettingsPanel } from "./emojiAutocompleteSettingsPanel.js";
 
 const TOAST_MS = 400;
 
@@ -30,7 +31,14 @@ export function mountEmojisTool(container, { showToast }) {
   grid.className = "emoji-grid";
   gridWrap.appendChild(grid);
 
-  panel.append(searchInput, gridWrap);
+  const autocompletePanel = createEmojiAutocompleteSettingsPanel({
+    ids: {
+      enabled: "toolEmojiAutocompleteEnabled",
+    },
+    setStatus: showToast,
+  });
+
+  panel.append(searchInput, gridWrap, autocompletePanel);
   container.appendChild(panel);
 
   async function handleEmojiSelect(emoji) {
@@ -74,5 +82,6 @@ export function mountEmojisTool(container, { showToast }) {
 
   return () => {
     searchInput.removeEventListener("input", handleSearchInput);
+    autocompletePanel.cleanup?.();
   };
 }

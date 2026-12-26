@@ -1,10 +1,10 @@
 # Wallpaper backgrounds
 
-dtp-os can show **your own background images** on the new tab page, or keep the original **embedded site** experience. Images stay on your device only.
+dtp-ext can show **your own background images** on the new tab page, or keep the original **embedded site** experience. Images stay on your device only.
 
 ## Quick start
 
-1. Open a **new tab** (the dtp-os page).
+1. Open a **new tab** (the dtp-ext page).
 2. Click the **gear icon** (top right) to open wallpaper settings.
 3. Click **Upload images** and choose JPEG, PNG, or WebP files.
 4. Switch to **Wallpaper** mode to see full-screen photos.
@@ -52,7 +52,7 @@ If an upload fails, check the status message at the bottom of the settings panel
 ## Troubleshooting
 
 - **Wallpaper mode is black** — Upload at least one image, or switch back to Embedded site.
-- **Changes after reload** — After updating the extension in `chrome://extensions`, click **Reload** on dtp-os, then open a new tab.
+- **Changes after reload** — After updating the extension in `chrome://extensions`, click **Reload** on dtp-ext, then open a new tab.
 - **Embed mode** — Wallpapers are hidden while Embedded site is active; switch to Wallpaper mode to see them.
 
 For technical details, see [architecture.md](./architecture.md).

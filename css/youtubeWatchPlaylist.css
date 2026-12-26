@@ -1,0 +1,220 @@
+/* Scope the dtp-ext palette to the replacement and its return button. */
+.dtp-yt-playlist,
+ytd-playlist-panel-renderer + .dtp-yt-button {
+  --dtp-yt-bg: #141415;
+  --dtp-yt-fg: #f4f0e9;
+  --dtp-yt-muted: #a09b94;
+  --dtp-yt-border: #292827;
+  --dtp-yt-accent: #f3b75c;
+  --dtp-yt-selection: #2b2115;
+  color: var(--dtp-yt-fg);
+  font: 14px/1.35 system-ui, sans-serif;
+}
+
+ytd-playlist-panel-renderer[data-dtp-playlist-replaced] {
+  display: none !important;
+}
+
+.dtp-yt-playlist {
+  min-width: 0;
+  margin-bottom: 16px;
+  background: var(--dtp-yt-bg);
+  border: 1px solid var(--dtp-yt-border);
+  border-radius: 12px;
+  color-scheme: dark;
+  overflow: hidden;
+}
+
+.dtp-yt-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 9px;
+  align-items: center;
+  padding: 12px 14px;
+}
+
+.dtp-yt-title {
+  margin: 0;
+  font: 650 17px/1.2 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.dtp-yt-position,
+.dtp-yt-row-number,
+.dtp-yt-length {
+  font: 11px/1.2 ui-monospace, monospace;
+}
+
+.dtp-yt-position {
+  color: var(--dtp-yt-accent);
+  text-align: end;
+}
+
+.dtp-yt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 14px 10px;
+  border-bottom: 1px solid var(--dtp-yt-border);
+}
+
+.dtp-yt-button {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--dtp-yt-border);
+  border-radius: 6px;
+  background: var(--dtp-yt-bg);
+  color: var(--dtp-yt-fg);
+  cursor: pointer;
+}
+
+.dtp-yt-button svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dtp-yt-button:hover:not(:disabled) {
+  border-color: var(--dtp-yt-muted);
+}
+
+.dtp-yt-button[aria-pressed="true"] {
+  border-color: var(--dtp-yt-accent);
+  background: var(--dtp-yt-selection);
+  color: var(--dtp-yt-accent);
+}
+
+.dtp-yt-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.dtp-yt-button:focus-visible,
+.dtp-yt-track:focus-visible {
+  outline: 2px solid var(--dtp-yt-accent);
+  outline-offset: -2px;
+}
+
+.dtp-yt-native {
+  margin-inline-start: auto;
+}
+
+ytd-playlist-panel-renderer + .dtp-yt-button {
+  margin: 0 0 12px;
+}
+
+.dtp-yt-mode {
+  padding: 8px 14px;
+  color: var(--dtp-yt-muted);
+  font-size: 12px;
+}
+
+.dtp-yt-playlist [hidden] {
+  display: none;
+}
+
+.dtp-yt-rows {
+  max-height: min(45vh, 370px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.dtp-yt-row {
+  display: flex;
+  align-items: center;
+  padding-inline-end: 8px;
+  border-inline-start: 3px solid transparent;
+}
+
+.dtp-yt-row:has([aria-current]) {
+  border-inline-start-color: var(--dtp-yt-accent);
+  background-color: var(--dtp-yt-selection);
+}
+
+.dtp-yt-row:hover {
+  background-color: color-mix(in srgb, var(--dtp-yt-fg) 9%, var(--dtp-yt-bg));
+}
+
+.dtp-yt-track {
+  display: grid;
+  grid-template-columns: 24px minmax(45px, 76px) minmax(0, 1fr);
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  padding: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dtp-yt-row-number {
+  text-align: end;
+  color: var(--dtp-yt-muted);
+}
+
+[aria-current] .dtp-yt-row-number {
+  color: var(--dtp-yt-accent);
+}
+
+.dtp-yt-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--dtp-yt-border);
+}
+
+.dtp-yt-thumbnail {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dtp-yt-length {
+  position: absolute;
+  inset-inline-end: 2px;
+  bottom: 2px;
+  padding: 2px;
+  background: var(--dtp-yt-bg);
+}
+
+.dtp-yt-video-title,
+.dtp-yt-channel {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dtp-yt-video-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dtp-yt-channel {
+  color: var(--dtp-yt-muted);
+  font-size: 11px;
+}
+
+.dtp-yt-actions {
+  width: 32px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.dtp-yt-actions svg {
+  stroke-width: 3;
+}

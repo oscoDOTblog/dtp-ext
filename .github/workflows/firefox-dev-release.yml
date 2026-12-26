@@ -1,0 +1,147 @@
+# Signs an unlisted Firefox build on every push to dev, publishes it as a
+# GitHub pre-release, and points the self-hosted update manifest at it so
+# installed copies auto-update. See docs/firefox.md.
+name: Firefox dev release
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - ".agents/**"
+      - ".cursorrules"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One signing run at a time so versions reach AMO in order.
+concurrency:
+  group: firefox-dev-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Forks have no AMO secrets; don't run there.
+    if: github.repository == 'oscoDOTblog/dtp-ext'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WEB_EXT_VERSION: "8"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # manifest.json keeps the base version (x.y.z, edited by hand);
+      # the packaged copy gets x.y.z.<run number>. Nothing is committed.
+      - name: Set build version
+        id: version
+        run: |
+          base=$(jq -r '.version' manifest.json)
+          if ! [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::manifest.json version must be x.y.z (got '$base')"
+            exit 1
+          fi
+          version="${base}.${GITHUB_RUN_NUMBER}"
+          jq --arg v "$version" '.version = $v' manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "addon_id=$(jq -r '.browser_specific_settings.gecko.id' manifest.json)" >> "$GITHUB_OUTPUT"
+          echo "update_url=$(jq -r '.browser_specific_settings.gecko.update_url' manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Lint
+        run: npx --yes "web-ext@${WEB_EXT_VERSION}" lint --self-hosted
+
+      - name: Build Chrome zip
+        run: |
+          npx --yes "web-ext@${WEB_EXT_VERSION}" build \
+            --filename "dtp-ext-chrome-${{ steps.version.outputs.version }}.zip" \
+            --overwrite-dest
+
+      - name: Sign unlisted Firefox build
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: |
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::error::Add WEB_EXT_API_KEY and WEB_EXT_API_SECRET repository secrets (docs/firefox.md)."
+            exit 1
+          fi
+          npx --yes "web-ext@${WEB_EXT_VERSION}" sign --channel=unlisted
+          xpi=$(ls web-ext-artifacts/*.xpi | head -n 1)
+          [ -n "$xpi" ] || { echo "::error::web-ext sign produced no .xpi"; exit 1; }
+          mv "$xpi" "web-ext-artifacts/dtp-ext-${{ steps.version.outputs.version }}.xpi"
+
+      - name: Publish GitHub pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          # Commit text goes through env (never inlined into the script).
+          # Push payloads list up to 20 commits; manual runs have none.
+          PUSH_COMMITS: ${{ toJSON(github.event.commits) }}
+        run: |
+          # Title: version + subject line of the built commit.
+          full_subject=$(git log -1 --format=%s "$GITHUB_SHA")
+          subject="$full_subject"
+          if [ "${#subject}" -gt 90 ]; then subject="${subject:0:87}..."; fi
+          title="v${VERSION}: ${subject}"
+
+          # Notes: every commit in the push (oldest first), else just HEAD.
+          commits=$(printf '%s' "$PUSH_COMMITS" |
+            jq -r 'if type == "array" then .[] | "- \(.message | split("\n")[0]) (\(.id[0:7]))" else empty end' \
+            2>/dev/null || true)
+          if [ -z "$commits" ]; then
+            commits="- ${full_subject} (${GITHUB_SHA::7})"
+          fi
+          {
+            echo "## Changes"
+            echo
+            echo "$commits"
+            echo
+            echo "## Install"
+            echo
+            echo "- **Firefox (desktop/Android):** install \`dtp-ext-${VERSION}.xpi\` once; later builds auto-update."
+            echo "- **Chrome (auto-updating):** install once from the Chrome Web Store — unlisted link in [docs/chrome.md](https://github.com/oscoDOTblog/dtp-ext/blob/dev/docs/chrome.md)."
+            echo "- **Chrome (unpacked):** unzip \`dtp-ext-chrome-${VERSION}.zip\` and Load unpacked."
+          } > release-notes.md
+
+          gh release create "v${VERSION}" \
+            "web-ext-artifacts/dtp-ext-${VERSION}.xpi" \
+            "web-ext-artifacts/dtp-ext-chrome-${VERSION}.zip" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "$title" \
+            --notes-file release-notes.md
+
+      # Firefox polls gecko.update_url (raw file on the 'updates' branch).
+      # The branch is rewritten each run and only holds updates.json.
+      - name: Update self-hosted update manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          ADDON_ID: ${{ steps.version.outputs.addon_id }}
+          UPDATE_URL: ${{ steps.version.outputs.update_url }}
+        run: |
+          case "$UPDATE_URL" in
+            "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/updates/updates.json") ;;
+            *) echo "::error::gecko.update_url ($UPDATE_URL) doesn't point at this repo's updates branch"; exit 1 ;;
+          esac
+          xpi="web-ext-artifacts/dtp-ext-${VERSION}.xpi"
+          hash=$(sha256sum "$xpi" | cut -d' ' -f1)
+          link="https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/dtp-ext-${VERSION}.xpi"
+          mkdir updates-branch
+          jq -n --arg id "$ADDON_ID" --arg v "$VERSION" --arg link "$link" --arg hash "sha256:$hash" \
+            '{addons: {($id): {updates: [{version: $v, update_link: $link, update_hash: $hash}]}}}' \
+            > updates-branch/updates.json
+          cat updates-branch/updates.json
+          cd updates-branch
+          git init -q -b updates
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.json
+          git commit -q -m "Firefox update manifest for ${VERSION}"
+          git push --force -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" updates

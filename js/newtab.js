@@ -14,6 +14,7 @@ import { mountBrandingPanel } from "./settingsTool.js";
 import { mountFormInjectSettingsPanel } from "./formInjectSettingsPanel.js";
 import { mountEmojiAutocompleteSettingsPanel } from "./emojiAutocompleteSettingsPanel.js";
 import { mountCopySectionSettingsPanel } from "./copySectionSettingsPanel.js";
+import { createYoutubeWatchPlaylistSettingsPanel } from "./youtubeWatchPlaylistSettingsPanel.js";
 import { initNewtabSettings } from "./newtabSettings.js";
 
 const backgroundLayer = document.getElementById("backgroundLayer");
@@ -405,6 +406,17 @@ async function init() {
           mountCopySectionSettingsPanel(container, {
             setStatus,
           }),
+      },
+      {
+        id: "youtube-watch-playlist",
+        label: "YouTube Playlist",
+        description: "Custom playlist panel and reverse playback",
+        mount: (container) => {
+          container.append(createYoutubeWatchPlaylistSettingsPanel({
+            id: "newtabYoutubeWatchPlaylist",
+            setStatus,
+          }));
+        },
       },
       {
         id: "wallpapers",

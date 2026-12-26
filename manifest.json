@@ -1,8 +1,21 @@
 {
-  "name": "dtp-os",
-  "description": "dtp-os \u2014 new tab home and browser tools",
+  "name": "dtp-ext",
+  "description": "dtp-ext \u2014 new tab home and browser tools",
   "version": "1.2.0",
   "manifest_version": 3,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dtp-ext@dtp-ext",
+      "strict_min_version": "140.0",
+      "update_url": "https://raw.githubusercontent.com/oscoDOTblog/dtp-ext/updates/updates.json",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
   "icons": {
     "48": "assets/48.png",
     "128": "assets/128.png"
@@ -14,7 +27,9 @@
     "activeTab",
     "contextMenus",
     "clipboardWrite",
-    "alarms"
+    "alarms",
+    "downloads",
+    "offscreen"
   ],
   "optional_permissions": [
     "cookies"
@@ -28,15 +43,35 @@
     "https://*.amazonaws.com/*",
     "https://api.frankfurter.app/*",
     "*://*.twitch.tv/*",
-    "https://api.github.com/*"
+    "https://api.github.com/*",
+    "*://*.bandcamp.com/*",
+    "*://*.bcbits.com/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "js/inject/bandcamp/init.js",
+        "js/inject/bandcamp/modules/shared.js",
+        "js/inject/bandcamp/modules/player.js",
+        "js/inject/bandcamp/modules/overrides.js",
+        "js/inject/bandcamp/modules/feed.js",
+        "js/inject/bandcamp/modules/profile.js",
+        "js/inject/bandcamp/modules/artist.js",
+        "js/inject/bandcamp/modules/release.js",
+        "js/inject/bandcamp/modules/bar.js",
+        "js/inject/bandcamp/bandcamp-streamer.css"
+      ],
+      "matches": ["*://*.bandcamp.com/*"]
+    }
   ],
   "background": {
     "service_worker": "background.js",
+    "scripts": ["background.js"],
     "type": "module"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "dtp-os",
+    "default_title": "dtp-ext",
     "default_icon": {
       "48": "assets/48.png",
       "128": "assets/128.png"

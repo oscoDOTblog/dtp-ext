@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <polygon class="b" points="50,21 44,21 39,26 39,47 44,52 50,52"/>
+  <polygon class="a" points="50,21 56,21 61,26 61,47 56,52 50,52"/>
+  <path class="a-line" d="M30.5 41V50L40 59.5H60L69.5 50V41" stroke-width="4.5"/>
+  <rect class="a" x="47.75" y="59" width="4.5" height="13"/>
+  <rect class="a" x="37" y="72" width="26" height="5"/>
+</svg>

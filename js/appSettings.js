@@ -1,6 +1,6 @@
 import { DEFAULT_GREETINGS } from "./defaultGreetings.js";
 
-export const DEFAULT_APP_NAME = "dtp-os";
+export const DEFAULT_APP_NAME = "dtp-ext";
 
 const STORAGE_KEYS = {
   appName: "appName",

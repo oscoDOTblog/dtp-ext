@@ -8,6 +8,7 @@ import {
 } from "./lib/formInjectSettings.js";
 import { matchFormInjectPreset } from "./lib/formInjectPresets.js";
 import { runFormInjectOnActiveTab } from "./lib/formInjectClient.js";
+import { createFormInjectSettingsPanel } from "./formInjectSettingsPanel.js";
 
 export function mountFormInjectTool(container, { showToast }) {
   const panel = document.createElement("div");
@@ -16,7 +17,7 @@ export function mountFormInjectTool(container, { showToast }) {
   const desc = document.createElement("p");
   desc.className = "tool-form-desc";
   desc.textContent =
-    "Fill known form fields on the active tab from your mock profile. Unknown fields are left blank. Configure profiles in Settings. Does not submit.";
+    "Fill known form fields on the active tab from your mock profile. Unknown fields are left blank. Manage profiles in the settings below. Does not submit.";
 
   const profileRow = document.createElement("div");
   profileRow.className = "form-inject-popup-profile-row";
@@ -64,7 +65,16 @@ export function mountFormInjectTool(container, { showToast }) {
   errorEl.className = "tool-error";
   errorEl.hidden = true;
 
-  panel.append(desc, profileRow, actionRow, previewWrap, errorEl);
+  const settingsPanel = createFormInjectSettingsPanel({
+    ids: {
+      defaults: "toolFormInjectDefaults",
+      defaultsHelp: "toolFormInjectDefaultsHelp",
+      profileSelect: "toolFormInjectProfileSelect",
+    },
+    setStatus: showToast,
+  });
+
+  panel.append(desc, profileRow, actionRow, previewWrap, errorEl, settingsPanel);
   container.appendChild(panel);
 
   let profilesList = { activeProfileId: "", profiles: [] };
@@ -129,7 +139,7 @@ export function mountFormInjectTool(container, { showToast }) {
     const parsed = parseCustomDefaultsJson(customJson);
     if (!parsed.ok) {
       throw new Error(
-        `${parsed.error} Fix Form Inject defaults in Settings.`
+        `${parsed.error} Fix Form Inject defaults below.`
       );
     }
 
@@ -244,5 +254,6 @@ export function mountFormInjectTool(container, { showToast }) {
     scanBtn.removeEventListener("click", handleScan);
     fillBtn.removeEventListener("click", handleFill);
     profileSelect.removeEventListener("change", handleProfileChange);
+    settingsPanel.cleanup?.();
   };
 }

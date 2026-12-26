@@ -57,7 +57,7 @@ async function syncContextMenusUnqueued(enabled) {
 
   await createMenu({
     id: PARENT_MENU_ID,
-    title: "dtp-os",
+    title: "dtp-ext",
     contexts: ["page", "selection", "link", "image"],
     documentUrlPatterns: MATCHES,
   });

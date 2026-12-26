@@ -1,7 +1,30 @@
-import { syncTwitchAdBlockRegistration } from "./js/lib/twitchAdBlockRegistration.js";
-import { getTwitchAdBlockEnabled } from "./js/lib/twitchAdBlockSettings.js";
+import { syncTwitchAdBlockRegistration, syncTwitchAdBreakBridgeRegistration } from "./js/lib/twitchAdBlockRegistration.js";
+import {
+  getTwitchAdBlockEnabled,
+  setTwitchAdBlockEnabled,
+} from "./js/lib/twitchAdBlockSettings.js";
+import {
+  checkTwitchVideoCatalogRefresh,
+  resumeTwitchVideoCatalogRefresh,
+  startTwitchVideoCatalogRefresh,
+  TWITCH_VIDEO_CATALOG_ALARM,
+} from "./js/lib/twitchVideoCatalog.js";
+import { getTwitchEmoteCatalog } from "./js/lib/twitchEmoteCatalog.js";
+import {
+  getTwitchEmotesEnabled,
+  setTwitchEmotesEnabled,
+  syncTwitchEmoteRegistration,
+  TWITCH_EMOTES_KEY,
+} from "./js/lib/twitchEmoteRegistration.js";
 import { syncEmojiAutocompleteRegistration } from "./js/lib/emojiAutocompleteRegistration.js";
 import { getEmojiAutocompleteEnabled } from "./js/lib/emojiAutocompleteSettings.js";
+import { syncBandcampStreamerRegistration } from "./js/lib/bandcampStreamerRegistration.js";
+import { getBandcampStreamerEnabled } from "./js/lib/bandcampStreamerSettings.js";
+import {
+  syncYoutubeWatchPlaylistFromStorage,
+  YOUTUBE_WATCH_PLAYLIST_KEY,
+} from "./js/lib/youtubeWatchPlaylistRegistration.js";
+import { downloadBandcampTrack, stageBandcampTrack, downloadBandcampZip } from "./js/lib/bandcampDownload.js";
 import {
   COPY_SECTION_CSS_FILE,
   COPY_SECTION_ENGINE_FILE,
@@ -20,14 +43,49 @@ import {
 
 const FORM_INJECT_ENGINE_FILE = "js/inject/formInjectEngine.global.js";
 
-async function syncTwitchAdBlockFromStorage() {
-  const enabled = await getTwitchAdBlockEnabled();
-  await syncTwitchAdBlockRegistration(enabled);
+function createTwitchSettingSync(getEnabled, setEnabled, register) {
+  let pending = Promise.resolve();
+  return (requestedEnabled) => {
+    const sync = pending.then(async () => {
+      const savedEnabled = await getEnabled();
+      const enabled = requestedEnabled ?? savedEnabled;
+      await register(enabled);
+
+      if (enabled !== savedEnabled) {
+        try {
+          await setEnabled(enabled);
+        } catch (err) {
+          await register(savedEnabled).catch((rollbackError) => {
+            console.error("Twitch content script registration rollback failed:", rollbackError);
+          });
+          throw err;
+        }
+      }
+      return enabled;
+    });
+    pending = sync.catch(() => {});
+    return sync;
+  };
 }
+
+const syncTwitchAdBlock = createTwitchSettingSync(
+  getTwitchAdBlockEnabled, setTwitchAdBlockEnabled, syncTwitchAdBlockRegistration
+);
+const syncTwitchAdBreakBridge = createTwitchSettingSync(
+  getTwitchAdBlockEnabled, setTwitchAdBlockEnabled, syncTwitchAdBreakBridgeRegistration
+);
+const syncTwitchEmotes = createTwitchSettingSync(
+  getTwitchEmotesEnabled, setTwitchEmotesEnabled, syncTwitchEmoteRegistration
+);
 
 async function syncEmojiAutocompleteFromStorage() {
   const enabled = await getEmojiAutocompleteEnabled();
   await syncEmojiAutocompleteRegistration(enabled);
+}
+
+async function syncBandcampStreamerFromStorage() {
+  const enabled = await getBandcampStreamerEnabled();
+  await syncBandcampStreamerRegistration(enabled);
 }
 
 async function syncCopySectionFromStorage() {
@@ -37,13 +95,24 @@ async function syncCopySectionFromStorage() {
 
 async function syncAllContentScriptsFromStorage() {
   await Promise.all([
-    syncTwitchAdBlockFromStorage(),
+    syncTwitchAdBlock(),
+    syncTwitchAdBreakBridge(),
+    syncTwitchEmotes(),
     syncEmojiAutocompleteFromStorage(),
     syncCopySectionFromStorage(),
+    syncBandcampStreamerFromStorage(),
+    syncYoutubeWatchPlaylistFromStorage(),
   ]);
 }
 
+function resumeTwitchCatalog() {
+  resumeTwitchVideoCatalogRefresh().catch((err) => {
+    console.error("Twitch video catalog startup sync failed:", err);
+  });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
+  resumeTwitchCatalog();
   syncAllContentScriptsFromStorage().catch((err) => {
     console.error("Content script install sync failed:", err);
   });
@@ -53,6 +122,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  resumeTwitchCatalog();
   syncAllContentScriptsFromStorage().catch((err) => {
     console.error("Content script startup sync failed:", err);
   });
@@ -67,9 +137,14 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   }
 
   if (changes.twitchAdBlockEnabled) {
-    const enabled = changes.twitchAdBlockEnabled.newValue === true;
-    syncTwitchAdBlockRegistration(enabled).catch((err) => {
+    syncTwitchAdBlock().catch((err) => {
       console.error("Twitch Ad Block storage sync failed:", err);
+    });
+  }
+
+  if (changes[TWITCH_EMOTES_KEY]) {
+    syncTwitchEmotes().catch((err) => {
+      console.error("Twitch Emotes storage sync failed:", err);
     });
   }
 
@@ -87,6 +162,19 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     });
   }
 
+  if (changes.bandcampStreamerEnabled) {
+    const enabled = changes.bandcampStreamerEnabled.newValue === true;
+    syncBandcampStreamerRegistration(enabled).catch((err) => {
+      console.error("Bandcamp Streamer storage sync failed:", err);
+    });
+  }
+
+  if (changes[YOUTUBE_WATCH_PLAYLIST_KEY]) {
+    syncYoutubeWatchPlaylistFromStorage().catch((err) => {
+      console.error("YouTube playlist storage sync failed:", err);
+    });
+  }
+
   if (changes[SETTINGS_KEY]) {
     syncVideodlCookieAlarm().catch((err) => {
       console.error("VideoDL cookie alarm storage sync failed:", err);
@@ -95,6 +183,12 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm?.name === TWITCH_VIDEO_CATALOG_ALARM) {
+    checkTwitchVideoCatalogRefresh().catch((err) => {
+      console.error("Twitch video catalog refresh failed:", err);
+    });
+    return;
+  }
   if (alarm?.name !== ALARM_NAME) {
     return;
   }
@@ -141,20 +235,121 @@ chrome.contextMenus?.onClicked?.addListener((info, tab) => {
   });
 });
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+async function forceTwitchAdBreakPreview(message) {
+  const tabs = await chrome.tabs.query({ url: ["*://*.twitch.tv/*"] });
+  const target = tabs.find((tab) => tab.active) ?? tabs[0];
+  if (!target) {
+    throw new Error("No Twitch tab is open. Open a Twitch stream and try again.");
+  }
+  try {
+    await chrome.tabs.sendMessage(target.id, {
+      type: "dtp-twitch-ad-break-force",
+      force: message.force !== false,
+      seconds: Math.min(300, Math.max(30, Math.round(Number(message.seconds) || 90))),
+    });
+  } catch {
+    throw new Error("Could not reach that Twitch tab. Enable the Twitch Ad Block and reload the tab.");
+  }
+  return { ok: true };
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "dtp-twitch-video-catalog-start" || message?.type === "dtp-twitch-video-catalog-check") {
+    if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return;
+    const operation = message.type === "dtp-twitch-video-catalog-start"
+      ? startTwitchVideoCatalogRefresh(message.channelUrl)
+      : checkTwitchVideoCatalogRefresh();
+    operation.then(
+      () => sendResponse({ ok: true }),
+      (err) => sendResponse({ ok: false, error: err?.message || String(err) })
+    );
+    return true;
+  }
+  if (message?.type === "dtp-twitch-ad-break-force") {
+    if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return;
+    forceTwitchAdBreakPreview(message).then(
+      (response) => sendResponse(response),
+      (err) => sendResponse({ ok: false, error: err?.message || String(err) })
+    );
+    return true;
+  }
+  if (message?.type === "dtp-bandcamp-download") {
+    downloadBandcampTrack(message, sender).then(
+      () => sendResponse({ ok: true }),
+      (err) => sendResponse({ ok: false, error: err.message })
+    );
+    return true;
+  }
+
+  // Album ZIP flow: stage one tagged track (returns a blob URL, no
+  // download), then zip the staged set into a single download.
+  if (message?.type === "dtp-bandcamp-stage-mp3") {
+    stageBandcampTrack(message, sender).then(
+      (url) => sendResponse({ ok: true, url }),
+      (err) => sendResponse({ ok: false, error: err.message })
+    );
+    return true;
+  }
+
+  if (message?.type === "dtp-bandcamp-download-zip") {
+    downloadBandcampZip(message, sender).then(
+      () => sendResponse({ ok: true }),
+      (err) => sendResponse({ ok: false, error: err.message })
+    );
+    return true;
+  }
+
+  // Byte-progress pings from the offscreen document during album staging,
+  // forwarded to the tab that requested the download.
+  if (message?.type === "dtp-bandcamp-stage-progress") {
+    if (message.tabId) {
+      chrome.tabs.sendMessage(message.tabId, message).catch(() => {});
+    }
+    sendResponse({ ok: true });
+    return;
+  }
+
   if (message?.type === "dtp-ping") {
     sendResponse({ ok: true });
     return;
   }
 
-  if (message?.type === "dtp-twitch-adblock-sync") {
+  if (message?.type === "dtp-twitch-adblock-sync" || message?.type === "dtp-twitch-emotes-sync") {
+    const sync = message.type === "dtp-twitch-emotes-sync" ? syncTwitchEmotes : syncTwitchAdBlock;
+    const requestedEnabled =
+      typeof message.enabled === "boolean" ? message.enabled : undefined;
+    sync(requestedEnabled).then(
+      (enabled) => {
+        // The ad-break bridge mirrors the blocker's registration, not its script.
+        const response = { ok: true, enabled };
+        if (message.type === "dtp-twitch-adblock-sync") {
+          syncTwitchAdBreakBridge(enabled).catch((err) => {
+            console.error("Twitch ad break bridge sync failed:", err);
+          });
+        }
+        sendResponse(response);
+      },
+      (err) => sendResponse({ ok: false, error: err?.message || String(err) })
+    );
+    return true;
+  }
+
+  if (message?.type === "dtp-twitch-emotes-catalog") {
+    getTwitchEmoteCatalog(sender).then(
+      (catalog) => sendResponse({ ok: true, ...catalog }),
+      (err) => sendResponse({ ok: false, error: err?.message || String(err) })
+    );
+    return true;
+  }
+
+  if (message?.type === "dtp-emoji-autocomplete-sync") {
     (async () => {
       try {
         const enabled =
           typeof message.enabled === "boolean"
             ? message.enabled
-            : await getTwitchAdBlockEnabled();
-        await syncTwitchAdBlockRegistration(enabled);
+            : await getEmojiAutocompleteEnabled();
+        await syncEmojiAutocompleteRegistration(enabled);
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({
@@ -167,14 +362,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
 
-  if (message?.type === "dtp-emoji-autocomplete-sync") {
+  if (message?.type === "dtp-bandcamp-streamer-sync") {
     (async () => {
       try {
         const enabled =
           typeof message.enabled === "boolean"
             ? message.enabled
-            : await getEmojiAutocompleteEnabled();
-        await syncEmojiAutocompleteRegistration(enabled);
+            : await getBandcampStreamerEnabled();
+        await syncBandcampStreamerRegistration(enabled);
         sendResponse({ ok: true });
       } catch (err) {
         sendResponse({

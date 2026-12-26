@@ -1,0 +1,84 @@
+# Uploads + publishes the Chrome build to the Chrome Web Store (unlisted) on
+# every push to dev so installed copies auto-update. Runs independently of
+# firefox-dev-release.yml: a store failure never blocks the Firefox release
+# and vice versa. See docs/chrome.md.
+name: Chrome dev release
+
+on:
+  push:
+    branches: [dev]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - ".agents/**"
+      - ".cursorrules"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One store upload at a time so versions are queued in order.
+concurrency:
+  group: chrome-dev-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Forks have no store secrets; don't run there.
+    if: github.repository == 'oscoDOTblog/dtp-ext'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WEB_EXT_VERSION: "8"
+      CWS_CLI_VERSION: "4"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Same convention as the Firefox workflow: manifest.json keeps the base
+      # version (x.y.z, edited by hand); the packaged copy gets
+      # x.y.z.<run number>. Nothing is committed. Run numbers are per-workflow,
+      # so this can differ from the release zip's last component.
+      - name: Set build version
+        id: version
+        run: |
+          base=$(jq -r '.version' manifest.json)
+          if ! [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::manifest.json version must be x.y.z (got '$base')"
+            exit 1
+          fi
+          version="${base}.${GITHUB_RUN_NUMBER}"
+          jq --arg v "$version" '.version = $v' manifest.json > manifest.tmp
+          mv manifest.tmp manifest.json
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Lint
+        run: npx --yes "web-ext@${WEB_EXT_VERSION}" lint --self-hosted
+
+      - name: Build Chrome zip
+        run: |
+          npx --yes "web-ext@${WEB_EXT_VERSION}" build \
+            --filename "dtp-ext-chrome-${{ steps.version.outputs.version }}.zip" \
+            --overwrite-dest
+
+      # chrome-webstore-upload-cli v4: bare invocation uploads the zip and
+      # submits it for review/publish. Credentials come from the env vars.
+      - name: Upload and publish to Chrome Web Store
+        env:
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ] \
+             || [ -z "$REFRESH_TOKEN" ] || [ -z "$EXTENSION_ID" ] \
+             || [ -z "$PUBLISHER_ID" ]; then
+            echo "::error::Add CWS_CLIENT_ID, CWS_CLIENT_SECRET, CWS_REFRESH_TOKEN, CWS_EXTENSION_ID and CWS_PUBLISHER_ID repository secrets (docs/chrome.md)."
+            exit 1
+          fi
+          npx --yes "chrome-webstore-upload-cli@${CWS_CLI_VERSION}" \
+            --source "web-ext-artifacts/dtp-ext-chrome-${{ steps.version.outputs.version }}.zip"

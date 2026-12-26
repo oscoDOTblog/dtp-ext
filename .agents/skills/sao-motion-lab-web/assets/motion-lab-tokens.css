@@ -1,0 +1,36 @@
+/* Aincrad Motion Lab. Set data-theme="light" on the document root for ivory. */
+:root {
+  --sao-motion-scheme: dark;
+  --sao-motion-background: #0d0d0e;
+  --sao-motion-surface: #141415;
+  --sao-motion-panel: #101011;
+  --sao-motion-border: #292827;
+  --sao-motion-panel-border: #36302a;
+  --sao-motion-text: #f4f0e9;
+  --sao-motion-text-secondary: #d5cfc5;
+  --sao-motion-muted: #a09b94;
+  --sao-motion-quiet: #85817b;
+  --sao-motion-amber: #f3b75c;
+  --sao-motion-amber-surface: #2b2115;
+  --sao-motion-amber-border: #564027;
+  --sao-motion-detail: #9e7750;
+  --sao-motion-font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --sao-motion-font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+:root[data-theme="light"] {
+  --sao-motion-scheme: light;
+  --sao-motion-background: #f6f1e8;
+  --sao-motion-surface: #fffaf2;
+  --sao-motion-panel: #fbf7f0;
+  --sao-motion-border: #d9cfc0;
+  --sao-motion-panel-border: #bcb09d;
+  --sao-motion-text: #251c14;
+  --sao-motion-text-secondary: #48372a;
+  --sao-motion-muted: #62594e;
+  --sao-motion-quiet: #6f6356;
+  --sao-motion-amber: #8b4b10;
+  --sao-motion-amber-surface: #f7e7d1;
+  --sao-motion-amber-border: #c39666;
+  --sao-motion-detail: #886648;
+}

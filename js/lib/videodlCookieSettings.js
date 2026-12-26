@@ -1,7 +1,7 @@
 const SETTINGS_KEY = "videodlCookieSettings";
 const STATE_KEY = "videodlCookieSyncState";
 
-export const DEFAULT_API_URL = "http://127.0.0.1:8545";
+export const DEFAULT_API_URL = "https://videodl.waifu.bond/api";
 export const DEFAULT_INTERVAL_MINUTES = 360;
 export const COOKIES_PERMISSION = "cookies";
 export const ALARM_NAME = "dtp-videodl-cookie-sync";

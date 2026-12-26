@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <g transform="rotate(-45 50 50)">
+  <polygon class="a" points="17,50 24,38 38,38 45,50 38,62 24,62"/>
+  <circle class="k" cx="31" cy="50" r="5.5"/>
+  <rect class="a" x="43" y="46.5" width="39" height="7"/>
+  <rect class="b" x="66" y="53.5" width="5.5" height="9"/>
+  <rect class="b" x="75.5" y="53.5" width="6.5" height="7"/>
+  </g>
+</svg>
