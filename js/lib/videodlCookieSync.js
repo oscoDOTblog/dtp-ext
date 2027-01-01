@@ -76,6 +76,15 @@ export function assertVideodlApiUrl(url) {
   return parsed.origin + parsed.pathname.replace(/\/+$/, "");
 }
 
+/** HTTP Basic header for a VideoDL server that has a site password. */
+export function videodlAuthHeaders(password) {
+  if (!password) {
+    return {};
+  }
+  const bytes = new TextEncoder().encode(`videodl:${password}`);
+  return { Authorization: `Basic ${btoa(String.fromCharCode(...bytes))}` };
+}
+
 export function cookieToNetscapeLine(cookie) {
   if (!cookie || !isSafeCookieToken(cookie.name) || typeof cookie.value !== "string") {
     return null;
@@ -171,12 +180,16 @@ function mapFetchError(error, origin) {
   return error instanceof Error ? error : new Error(message);
 }
 
-export async function probeVideodlCookies(apiUrl) {
+export async function probeVideodlCookies(apiUrl, password) {
   const origin = assertVideodlApiUrl(apiUrl);
   try {
     const response = await fetch(`${origin}/cookies/status`, {
       cache: "no-store",
+      headers: videodlAuthHeaders(password),
     });
+    if (response.status === 401) {
+      throw new Error("VideoDL needs its site password. Enter it below.");
+    }
     if (!response.ok) {
       throw new Error(`VideoDL returned HTTP ${response.status}.`);
     }
@@ -186,7 +199,7 @@ export async function probeVideodlCookies(apiUrl) {
   }
 }
 
-async function uploadNetscapeCookies(apiUrl, netscapeText) {
+async function uploadNetscapeCookies(apiUrl, password, netscapeText) {
   const origin = assertVideodlApiUrl(apiUrl);
   const form = new FormData();
   form.append(
@@ -197,6 +210,7 @@ async function uploadNetscapeCookies(apiUrl, netscapeText) {
   try {
     const response = await fetch(`${origin}/cookies/upload`, {
       method: "POST",
+      headers: videodlAuthHeaders(password),
       body: form,
     });
     if (!response.ok) {
@@ -260,6 +274,7 @@ export async function syncVideodlCookies({ requestPermission = false } = {}) {
     const signedIn = hasYoutubeLoginCookies(cookies);
     const uploaded = await uploadNetscapeCookies(
       settings.videodlCookieApiUrl,
+      settings.videodlPassword,
       cookiesToNetscape(cookies)
     );
     const lastSyncedAt =

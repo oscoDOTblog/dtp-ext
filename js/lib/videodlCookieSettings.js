@@ -8,6 +8,7 @@ export const ALARM_NAME = "dtp-videodl-cookie-sync";
 
 export const DEFAULT_SETTINGS = {
   videodlCookieApiUrl: DEFAULT_API_URL,
+  videodlPassword: "",
   videodlCookieAutoSync: false,
   videodlCookieIntervalMinutes: DEFAULT_INTERVAL_MINUTES,
 };
@@ -37,6 +38,8 @@ export async function getVideodlCookieSettings() {
   const raw = stored[SETTINGS_KEY] || {};
   return {
     videodlCookieApiUrl: normalizeVideodlCookieApiUrl(raw.videodlCookieApiUrl),
+    videodlPassword:
+      typeof raw.videodlPassword === "string" ? raw.videodlPassword : "",
     videodlCookieAutoSync: raw.videodlCookieAutoSync === true,
     videodlCookieIntervalMinutes: clampIntervalMinutes(
       raw.videodlCookieIntervalMinutes
@@ -51,6 +54,10 @@ export async function saveVideodlCookieSettings(partial = {}) {
       partial.videodlCookieApiUrl !== undefined
         ? normalizeVideodlCookieApiUrl(partial.videodlCookieApiUrl)
         : current.videodlCookieApiUrl,
+    videodlPassword:
+      partial.videodlPassword !== undefined
+        ? String(partial.videodlPassword)
+        : current.videodlPassword,
     videodlCookieAutoSync:
       partial.videodlCookieAutoSync !== undefined
         ? Boolean(partial.videodlCookieAutoSync)
