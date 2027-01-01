@@ -202,7 +202,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
     if (kind === "ready") {
       statusBadge.textContent = "VideoDL ready";
     } else if (kind === "down") {
-      statusBadge.textContent = "Not running";
+      statusBadge.textContent = "Not connected";
     } else {
       statusBadge.textContent = "Checking…";
     }
