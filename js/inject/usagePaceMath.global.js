@@ -556,26 +556,24 @@
     const warmingUp = elapsedPercent < 2 || paceElapsedMs < MINUTE_MS;
     const paceRatio = warmingUp ? null : safeUsed / elapsedPercent;
 
+    // Consistent usage-percentage color thresholds across all sites:
+    // blue < 60%, orange 60% <= x < 90%, red >= 90%.
     let tier = "on-pace";
-    if (
-      safeUsed >= 95 ||
-      (safeUsed >= 90 && safeUsed > elapsedPercent) ||
-      (safeUsed >= 50 && deltaPercent >= 20)
-    ) {
+    if (safeUsed >= 90) {
       tier = "critical";
-    } else if (safeUsed >= 85 || deltaPercent > 5) {
+    } else if (safeUsed >= 60) {
       tier = "ahead";
     }
 
     let statusLabel = "On pace";
     if (safeUsed >= 100) {
       statusLabel = "Limit reached";
-    } else if (tier === "critical") {
-      statusLabel = safeUsed >= 90 ? "Near limit" : "Over pace";
-    } else if (tier === "ahead") {
-      statusLabel = "Ahead of pace";
+    } else if (safeUsed >= 90) {
+      statusLabel = "Near limit";
     } else if (safeUsed === 0) {
       statusLabel = "No usage yet";
+    } else if (!warmingUp && deltaPercent > 5) {
+      statusLabel = "Ahead of pace";
     }
 
     const resetClockLabel = formatResetClockLabel(

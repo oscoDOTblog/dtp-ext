@@ -24,11 +24,11 @@
 }
 
 [data-dtp-usage-percent="left-flipped"][data-dtp-usage-tier="ahead"] {
-  --dtp-pace-text: #f59e0b;
+  --dtp-pace-text: #fb923c;
 }
 
 [data-dtp-usage-percent="left-flipped"][data-dtp-usage-theme="light"][data-dtp-usage-tier="ahead"] {
-  --dtp-pace-text: #d97706;
+  --dtp-pace-text: #ea580c;
 }
 
 [data-dtp-usage-percent="left-flipped"][data-dtp-usage-tier="critical"] {
@@ -45,15 +45,15 @@
   font-weight: 600;
 }
 
-/* OpenCode Go "% used" badge accent when ahead or critical */
+/* OpenCode Go "% used" badge accent when >= 60% (orange) or >= 90% (red) */
 [data-dtp-usage-percent="used-badge"][data-dtp-usage-tier="ahead"] {
-  color: #fbbf24 !important;
-  border-color: rgba(245, 158, 11, 0.45) !important;
+  color: #fb923c !important;
+  border-color: rgba(249, 115, 22, 0.45) !important;
 }
 
 [data-dtp-usage-percent="used-badge"][data-dtp-usage-theme="light"][data-dtp-usage-tier="ahead"] {
-  color: #b45309 !important;
-  border-color: rgba(217, 119, 6, 0.4) !important;
+  color: #c2410c !important;
+  border-color: rgba(234, 88, 12, 0.4) !important;
 }
 
 [data-dtp-usage-percent="used-badge"][data-dtp-usage-tier="critical"] {
@@ -92,14 +92,14 @@
 }
 
 .dtp-usage-widget[data-dtp-usage-tier="ahead"] {
-  --dtp-fill: #f59e0b;
-  --dtp-track: rgba(245, 158, 11, 0.2);
-  --dtp-focus-ring: rgba(245, 158, 11, 0.7);
+  --dtp-fill: #f97316;
+  --dtp-track: rgba(249, 115, 22, 0.22);
+  --dtp-focus-ring: rgba(249, 115, 22, 0.7);
 }
 
 .dtp-usage-widget[data-dtp-usage-theme="light"][data-dtp-usage-tier="ahead"] {
-  --dtp-fill: #d97706;
-  --dtp-track: rgba(217, 119, 6, 0.16);
+  --dtp-fill: #ea580c;
+  --dtp-track: rgba(234, 88, 12, 0.16);
 }
 
 .dtp-usage-widget[data-dtp-usage-tier="critical"] {
@@ -237,7 +237,7 @@
 }
 
 .dtp-usage-tooltip[data-dtp-usage-tier="ahead"] {
-  --dtp-tip-accent: #f59e0b;
+  --dtp-tip-accent: #f97316;
 }
 
 .dtp-usage-tooltip[data-dtp-usage-tier="critical"] {

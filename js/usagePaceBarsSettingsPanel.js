@@ -80,7 +80,7 @@ export function createUsagePaceBarsSettingsPanel({ ids = {}, setStatus } = {}) {
     id: enableId,
     label: "Show Claude-style pace markers on ChatGPT & OpenCode Go",
     description:
-      "Adds the vertical Now line, elapsed time label, pace-aware bar colors, exact reset clock time, and pace tooltips to ChatGPT and OpenCode Go usage limits (on by default).",
+      "Adds the vertical Now line, elapsed time label, color-coded bars (<60% blue, 60–89% orange, 90%+ red), exact reset clock time, and pace tooltips to ChatGPT and OpenCode Go usage limits (on by default).",
     async onChange(enabled) {
       setDisabled(true);
       try {
