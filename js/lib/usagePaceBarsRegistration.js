@@ -16,6 +16,7 @@ const MATCHES = [
   "https://chatgpt.com/*",
   "https://opencode.ai/*",
   "https://*.opencode.ai/*",
+  "https://claude.ai/*",
 ];
 
 export function normalizeUsagePaceWorkdays(value) {

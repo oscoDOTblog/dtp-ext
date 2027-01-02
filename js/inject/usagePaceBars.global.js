@@ -55,6 +55,9 @@
     if (host === "opencode.ai" || host.endsWith(".opencode.ai")) {
       return "opencode";
     }
+    if (host === "claude.ai" || host.endsWith(".claude.ai")) {
+      return "claude";
+    }
     return null;
   }
 
@@ -215,7 +218,7 @@
    */
   function findNativeBar(container, excludeEls) {
     // 1. Already tagged on an earlier pass
-    const alreadyTagged = container.querySelector("[data-dtp-usage-native-hidden='true']");
+    const alreadyTagged = container.querySelector("[data-dtp-usage-native-hidden='bar']");
     if (alreadyTagged && !alreadyTagged.closest("[data-dtp-usage-widget]")) {
       return alreadyTagged;
     }
@@ -257,8 +260,8 @@
       if (isElementHiddenByStyle(el)) continue;
 
       const rect = el.getBoundingClientRect();
-      if (rect.width < 80 || rect.height < 3 || rect.height > 24) continue;
-      if (rect.width / rect.height < 5) continue;
+      if (rect.width < 80 || rect.height < 3 || rect.height > 32) continue;
+      if (rect.width / rect.height < 4) continue;
 
       // Require either child bar segment(s) or a visible background fill
       const style = getComputedStyle(el);
@@ -297,10 +300,89 @@
   }
 
   /**
+   * Find extra Claude-native elements inside a row that must be hidden alongside
+   * barEl so our widget replaces them cleanly (native "Now: day X of 7" label
+   * and any sibling vertical tick element).
+   */
+  function findExtraNativeElements(rowEl, barEl, nativeNowEl) {
+    const extras = [];
+    if (nativeNowEl && nativeNowEl !== barEl) {
+      // If nativeNowEl is the sole content inside a wrapper div, hide the wrapper
+      // so no blank vertical gap remains below our widget.
+      let target = nativeNowEl;
+      const parent = nativeNowEl.parentElement;
+      if (
+        parent &&
+        parent !== rowEl &&
+        !parent.contains(barEl) &&
+        getRawText(parent) === getRawText(nativeNowEl)
+      ) {
+        target = parent;
+      }
+      extras.push(target);
+    }
+
+    if (SITE === "claude" && barEl?.parentElement) {
+      for (const sibling of barEl.parentElement.children) {
+        if (
+          sibling === barEl ||
+          sibling.hasAttribute("data-dtp-usage-widget") ||
+          extras.includes(sibling)
+        ) {
+          continue;
+        }
+        if (getRawText(sibling) !== "") continue;
+        const rect = sibling.getBoundingClientRect();
+        if (
+          rect.width > 0 &&
+          rect.width <= 10 &&
+          rect.height >= 8 &&
+          rect.height <= 36
+        ) {
+          extras.push(sibling);
+        }
+      }
+    }
+
+    return extras;
+  }
+
+  /**
+   * Resolve the window spec for a row (supporting Claude's expanded per-model
+   * weekly sub-rows via their native "Now: day X of 7" label or weekday reset).
+   */
+  function resolveWindowSpec(titleText, nativeNowText, resetText) {
+    const fromTitle = math.detectWindowSpec(titleText);
+    if (fromTitle) return fromTitle;
+
+    if (nativeNowText) {
+      const fromNow = math.detectWindowFromNowText(nativeNowText);
+      if (fromNow) return fromNow;
+    }
+
+    if (
+      SITE === "claude" &&
+      /^resets?\s+(?:on\s+)?(?:sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)[a-z]*\b/i.test(
+        String(resetText || "").trim()
+      )
+    ) {
+      return {
+        kind: "weekly",
+        unit: "days",
+        totalDays: 7,
+        totalMs: 7 * math.DAY_MS,
+      };
+    }
+
+    return null;
+  }
+
+  /**
    * Starting from a reset element, find the tightest ancestor representing a
    * single usage-limit row (contains title, percent, bar, and NO other reset element).
    */
   function resolveRowFromReset(resetEl, allResetEls) {
+    const resetText = getRawText(resetEl);
     let candidate = resetEl.parentElement;
     for (let depth = 0; depth < 6 && candidate && candidate !== document.body; depth += 1) {
       // Stop if this ancestor spans multiple rows
@@ -311,12 +393,44 @@
         break;
       }
 
-      const titleEl = findLeafMatching(
+      const nativeNowEl =
+        SITE === "claude"
+          ? findLeafMatching(
+              candidate,
+              resetEl,
+              (text) => /^now:\s+/i.test(text),
+              48
+            )
+          : null;
+      const nativeNowText = nativeNowEl ? getRawText(nativeNowEl) : "";
+
+      let titleEl = findLeafMatching(
         candidate,
         resetEl,
         (text) => Boolean(math.detectWindowSpec(text)),
         48
       );
+
+      // On Claude, expanded per-model weekly rows (e.g. "All models", "Sonnet only")
+      // may not say "week" in their label; fall back to a short heading when we
+      // already know from nativeNowText or weekday reset that this is a weekly row.
+      if (
+        !titleEl &&
+        SITE === "claude" &&
+        resolveWindowSpec("", nativeNowText, resetText)
+      ) {
+        titleEl = findLeafMatching(
+          candidate,
+          resetEl,
+          (text) =>
+            !/^now:\s+/i.test(text) &&
+            !math.parsePercentText(text) &&
+            !/^\d+x$|^up\s+to\s+\d+x$/i.test(text) &&
+            /[a-z]{3,}/i.test(text),
+          48
+        );
+      }
+
       const percentEl = findLeafMatching(
         candidate,
         resetEl,
@@ -325,7 +439,20 @@
       );
 
       if (titleEl && percentEl && titleEl !== percentEl) {
-        const barEl = findNativeBar(candidate, [resetEl, titleEl, percentEl]);
+        const windowSpec = resolveWindowSpec(
+          getRawText(titleEl),
+          nativeNowText,
+          resetText
+        );
+        // On Claude, only take over day-based (weekly/monthly) rows so Claude's
+        // 5-hour session row (including its 2x split marker) stays native.
+        if (!windowSpec || (SITE === "claude" && windowSpec.unit !== "days")) {
+          return null;
+        }
+
+        const excludeEls = [resetEl, titleEl, percentEl];
+        if (nativeNowEl) excludeEls.push(nativeNowEl);
+        const barEl = findNativeBar(candidate, excludeEls);
         if (barEl) {
           return {
             rowEl: candidate,
@@ -333,6 +460,8 @@
             resetEl,
             percentEl,
             barEl,
+            nativeNowEl,
+            extraHiddenEls: findExtraNativeElements(candidate, barEl, nativeNowEl),
           };
         }
       }
@@ -547,8 +676,9 @@
     const titleText = getRawText(record.titleEl);
     const resetText = getRawText(record.resetEl);
     const percentText = getRawText(record.percentEl);
+    const nativeNowText = record.nativeNowEl ? getRawText(record.nativeNowEl) : "";
 
-    const windowSpec = math.detectWindowSpec(titleText);
+    const windowSpec = resolveWindowSpec(titleText, nativeNowText, resetText);
     const parsedPercent = math.parsePercentText(percentText);
     if (!windowSpec || !parsedPercent) {
       return false;
@@ -591,9 +721,16 @@
 
     isMutatingOwnDom = true;
     try {
-      // Hide native bar non-destructively so framework reconciliation stays intact
-      if (record.barEl.getAttribute("data-dtp-usage-native-hidden") !== "true") {
-        record.barEl.setAttribute("data-dtp-usage-native-hidden", "true");
+      // Hide native bar and any extra Claude-native markers/labels non-destructively
+      if (record.barEl.getAttribute("data-dtp-usage-native-hidden") !== "bar") {
+        record.barEl.setAttribute("data-dtp-usage-native-hidden", "bar");
+      }
+      if (Array.isArray(record.extraHiddenEls)) {
+        for (const extraEl of record.extraHiddenEls) {
+          if (extraEl && extraEl.getAttribute("data-dtp-usage-native-hidden") !== "extra") {
+            extraEl.setAttribute("data-dtp-usage-native-hidden", "extra");
+          }
+        }
       }
 
       if (!record.widgetEl.isConnected || record.barEl.nextElementSibling !== record.widgetEl) {
@@ -664,6 +801,13 @@
       }
       if (record.barEl) {
         record.barEl.removeAttribute("data-dtp-usage-native-hidden");
+      }
+      if (Array.isArray(record.extraHiddenEls)) {
+        for (const extraEl of record.extraHiddenEls) {
+          if (extraEl) {
+            extraEl.removeAttribute("data-dtp-usage-native-hidden");
+          }
+        }
       }
       if (record.resetEl) {
         record.resetEl.removeAttribute("data-dtp-usage-reset-abs");

@@ -126,6 +126,25 @@
    * - "Monthly", "Monthly limit", "30-day limit"
    * - "Daily limit", "24-hour limit"
    */
+  /**
+   * Detect a day-based window from a native "Now: day X of N" label (used on claude.ai,
+   * including expanded per-model weekly sub-rows whose title may just be "Sonnet only").
+   */
+  function detectWindowFromNowText(nowText) {
+    const match = String(nowText || "")
+      .trim()
+      .match(/^now:\s*day\s+\d+\s+of\s+(\d+)$/i);
+    if (!match) return null;
+    const days = Number(match[1]);
+    if (!Number.isInteger(days) || days < 2 || days > 365) return null;
+    return {
+      kind: days === 7 ? "weekly" : days === 30 || days === 31 ? "monthly" : `${days}d`,
+      unit: "days",
+      totalDays: days,
+      totalMs: days * DAY_MS,
+    };
+  }
+
   function detectWindowSpec(titleText) {
     const text = String(titleText || "").trim();
     if (!text) return null;
@@ -309,9 +328,10 @@
       }
     }
 
-    // 2. Absolute month + day (+ optional time): "Resets Jan 15, 4:00 PM"
+    // 2. Absolute month + day (+ optional weekday prefix & time):
+    //    "Resets Jan 15, 4:00 PM" or "Resets Tue, Jan 15 at 4:00 PM"
     const monthDayMatch = cleaned.match(
-      /^resets?\s+(?:on\s+)?([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:(?:,|\s+at)?\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?)?$/i
+      /^resets?\s+(?:on\s+)?(?:(?:sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)[a-z]*,?\s+)?([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?(?:(?:,|\s+at)?\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?)?$/i
     );
     if (monthDayMatch && Object.prototype.hasOwnProperty.call(MONTHS, monthDayMatch[1].toLowerCase())) {
       const monthIdx = MONTHS[monthDayMatch[1].toLowerCase()];
@@ -365,6 +385,30 @@
         candidate.setHours(clock.hour, clock.minute, 0, 0);
         if (candidate.getTime() <= nowMs) {
           candidate.setDate(candidate.getDate() + 7);
+        }
+        return {
+          remainingMs: Math.max(0, candidate.getTime() - nowMs),
+          resetAtMs: candidate.getTime(),
+          hasMinutes: true,
+          isRelative: false,
+        };
+      }
+    }
+
+    // 3b. "Resets today/tomorrow [at] 4:00 AM"
+    const relDayMatch = cleaned.match(
+      /^resets?\s+(today|tomorrow)(?:,|\s+at)?\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i
+    );
+    if (relDayMatch && (relDayMatch[4] || relDayMatch[3] != null)) {
+      const clock = parseClockTime(relDayMatch[2], relDayMatch[3], relDayMatch[4]);
+      if (clock) {
+        const candidate = new Date(nowMs);
+        if (relDayMatch[1].toLowerCase() === "tomorrow") {
+          candidate.setDate(candidate.getDate() + 1);
+        }
+        candidate.setHours(clock.hour, clock.minute, 0, 0);
+        if (candidate.getTime() <= nowMs) {
+          candidate.setDate(candidate.getDate() + 1);
         }
         return {
           remainingMs: Math.max(0, candidate.getTime() - nowMs),
@@ -674,6 +718,7 @@
     getActiveWeekdayInfo,
     computeActiveMsBetween,
     detectWindowSpec,
+    detectWindowFromNowText,
     parsePercentText,
     parseResetText,
     formatCompactDuration,

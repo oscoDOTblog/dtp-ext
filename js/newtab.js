@@ -422,7 +422,7 @@ async function init() {
       {
         id: "usage-pace-bars",
         label: "Usage Pace Bars",
-        description: "Claude-style pace markers for ChatGPT & OpenCode Go",
+        description: "Pace markers & workweek scaling for ChatGPT, OpenCode Go & Claude",
         mount: (container) =>
           mountUsagePaceBarsSettingsPanel(container, {
             setStatus,
