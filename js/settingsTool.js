@@ -308,6 +308,7 @@ export function mountSettingsTool(container, { showToast }) {
   const usagePaceBarsPanel = createUsagePaceBarsSettingsPanel({
     ids: {
       enabled: "settingsUsagePaceBarsEnabled",
+      workdays: "settingsUsagePaceWorkdaysPerWeek",
     },
     setStatus: (message, isError = false) => {
       showToast(message, isError);

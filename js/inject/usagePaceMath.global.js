@@ -9,6 +9,14 @@
   const MINUTE_MS = 60 * 1000;
   const HOUR_MS = 60 * MINUTE_MS;
   const DAY_MS = 24 * HOUR_MS;
+  const DEFAULT_WORKDAYS_PER_WEEK = 5;
+
+  const WORKDAY_PRESETS = {
+    4: { days: new Set([1, 2, 3, 4]), label: "4d/wk (Mon–Thu)" },
+    5: { days: new Set([1, 2, 3, 4, 5]), label: "5d/wk (Mon–Fri)" },
+    6: { days: new Set([1, 2, 3, 4, 5, 6]), label: "6d/wk (Mon–Sat)" },
+    7: { days: new Set([0, 1, 2, 3, 4, 5, 6]), label: "7d/wk (All days)" },
+  };
 
   const WEEKDAYS = {
     sun: 0,
@@ -59,6 +67,56 @@
 
   function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
+  }
+
+  function normalizeWorkdaysPerWeek(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return DEFAULT_WORKDAYS_PER_WEEK;
+    return clamp(Math.round(num), 1, 7);
+  }
+
+  function getActiveWeekdayInfo(workdaysPerWeek) {
+    const count = normalizeWorkdaysPerWeek(workdaysPerWeek);
+    if (WORKDAY_PRESETS[count]) {
+      return { count, ...WORKDAY_PRESETS[count] };
+    }
+    const days = new Set();
+    for (let d = 1; d <= count; d += 1) {
+      days.add(d % 7);
+    }
+    return { count, days, label: `${count}d/wk` };
+  }
+
+  /**
+   * Count exact milliseconds between startMs and endMs that fall on local
+   * calendar days present in activeDaysSet (0 = Sun .. 6 = Sat). DST-safe.
+   */
+  function computeActiveMsBetween(startMs, endMs, activeDaysSet) {
+    if (endMs <= startMs) return 0;
+    if (!activeDaysSet || activeDaysSet.size >= 7) {
+      return endMs - startMs;
+    }
+
+    let total = 0;
+    let cursor = startMs;
+    while (cursor < endMs) {
+      const d = new Date(cursor);
+      const nextMidnight = new Date(
+        d.getFullYear(),
+        d.getMonth(),
+        d.getDate() + 1,
+        0,
+        0,
+        0,
+        0
+      ).getTime();
+      const segEnd = nextMidnight > cursor ? Math.min(endMs, nextMidnight) : endMs;
+      if (activeDaysSet.has(d.getDay())) {
+        total += segEnd - cursor;
+      }
+      cursor = segEnd;
+    }
+    return total;
   }
 
   /**
@@ -358,9 +416,9 @@
     return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
   }
 
-  function formatNowLabel(windowSpec, elapsedMs) {
+  function formatNowLabel(windowSpec, elapsedMs, totalDaysOverride) {
     if (windowSpec.unit === "days") {
-      const totalDays = windowSpec.totalDays;
+      const totalDays = totalDaysOverride || windowSpec.totalDays;
       const elapsedDays = elapsedMs / DAY_MS;
       const currentDay = clamp(Math.floor(elapsedDays) + 1, 1, totalDays);
       return `Now: day ${currentDay} of ${totalDays}`;
@@ -434,6 +492,7 @@
     hasMinutes = true,
     isRelative = true,
     percentMode = "used",
+    workdaysPerWeek = DEFAULT_WORKDAYS_PER_WEEK,
     locale,
   }) {
     // Handle 31-day billing cycles gracefully on Monthly rows
@@ -448,8 +507,44 @@
 
     const totalMs = effectiveSpec.totalMs;
     const clampedRemainingMs = clamp(remainingMs, 0, totalMs);
-    const elapsedMs = clamp(totalMs - clampedRemainingMs, 0, totalMs);
-    const elapsedPercent = clamp((elapsedMs / totalMs) * 100, 0, 100);
+    const resetAtMs = nowMs + clampedRemainingMs;
+    const windowStartMs = resetAtMs - totalMs;
+
+    const weekdayInfo = getActiveWeekdayInfo(workdaysPerWeek);
+    const useWorkdayScaling =
+      effectiveSpec.unit === "days" && weekdayInfo.count < 7;
+
+    let paceTotalMs = totalMs;
+    let paceElapsedMs = clamp(totalMs - clampedRemainingMs, 0, totalMs);
+    let paceRemainingMs = clampedRemainingMs;
+    let displayTotalDays = effectiveSpec.totalDays;
+    let isOffDay = false;
+    let scaleLabel = null;
+
+    if (useWorkdayScaling) {
+      const activeTotal = computeActiveMsBetween(
+        windowStartMs,
+        resetAtMs,
+        weekdayInfo.days
+      );
+      if (activeTotal > 0) {
+        paceTotalMs = activeTotal;
+        paceElapsedMs = clamp(
+          computeActiveMsBetween(windowStartMs, nowMs, weekdayInfo.days),
+          0,
+          activeTotal
+        );
+        paceRemainingMs = Math.max(0, activeTotal - paceElapsedMs);
+        displayTotalDays = Math.max(1, Math.round(activeTotal / DAY_MS));
+        isOffDay = !weekdayInfo.days.has(new Date(nowMs).getDay());
+        scaleLabel = isOffDay
+          ? `${weekdayInfo.label} · Off-day`
+          : weekdayInfo.label;
+      }
+    }
+
+    const elapsedMs = paceElapsedMs;
+    const elapsedPercent = clamp((paceElapsedMs / paceTotalMs) * 100, 0, 100);
     const safeUsed = clamp(Number(usedPercent) || 0, 0, 100);
     const remainingQuotaPercent = clamp(
       Math.round((100 - safeUsed) * 10) / 10,
@@ -458,7 +553,7 @@
     );
 
     const deltaPercent = safeUsed - elapsedPercent;
-    const warmingUp = elapsedPercent < 2 || elapsedMs < MINUTE_MS;
+    const warmingUp = elapsedPercent < 2 || paceElapsedMs < MINUTE_MS;
     const paceRatio = warmingUp ? null : safeUsed / elapsedPercent;
 
     let tier = "on-pace";
@@ -483,16 +578,19 @@
       statusLabel = "No usage yet";
     }
 
-    const resetAtMs = nowMs + clampedRemainingMs;
     const resetClockLabel = formatResetClockLabel(
       resetAtMs,
       nowMs,
       hasMinutes,
       locale
     );
-    const nowLabel = formatNowLabel(effectiveSpec, elapsedMs);
+    const nowLabel = formatNowLabel(
+      effectiveSpec,
+      paceElapsedMs,
+      displayTotalDays
+    );
 
-    let paceText = "Warming up";
+    let paceText = isOffDay && warmingUp ? "Off-day · paused" : "Warming up";
     if (!warmingUp && paceRatio !== null) {
       const ratioStr =
         paceRatio >= 10 ? `${paceRatio.toFixed(0)}×` : `${paceRatio.toFixed(2).replace(/\.00$/, "")}×`;
@@ -505,7 +603,7 @@
       paceText = `${ratioStr} (${diffLabel})`;
     }
 
-    let projectedText = "Collecting pace…";
+    let projectedText = isOffDay && warmingUp ? "Off-day · paused" : "Collecting pace…";
     if (safeUsed >= 100) {
       projectedText = "Limit reached";
     } else if (safeUsed <= 0) {
@@ -515,10 +613,10 @@
         const projectedEnd = clamp(Math.round(paceRatio * 100), 0, 100);
         projectedText = `~${projectedEnd}% by reset`;
       } else {
-        const msToFull = elapsedMs * ((100 - safeUsed) / safeUsed);
-        if (msToFull < clampedRemainingMs) {
+        const msToFull = paceElapsedMs * ((100 - safeUsed) / safeUsed);
+        if (msToFull < paceRemainingMs) {
           const hitDuration = formatCompactDuration(msToFull);
-          if (msToFull < 24 * HOUR_MS) {
+          if (!useWorkdayScaling && msToFull < 24 * HOUR_MS) {
             const hitClock = formatResetClockLabel(
               nowMs + msToFull,
               nowMs,
@@ -527,7 +625,9 @@
             );
             projectedText = `Hits 100% in ~${hitDuration} (${hitClock})`;
           } else {
-            projectedText = `Hits 100% in ~${hitDuration}`;
+            projectedText = useWorkdayScaling
+              ? `Hits 100% in ~${hitDuration} active`
+              : `Hits 100% in ~${hitDuration}`;
           }
         } else {
           projectedText = "~100% right at reset";
@@ -561,6 +661,9 @@
       usedDisplay,
       leftDisplay,
       usedPrefix: percentMode === "left" ? `${usedDisplay} used · ` : "",
+      workdaysPerWeek: weekdayInfo.count,
+      scaleLabel,
+      isOffDay,
     };
   }
 
@@ -568,6 +671,10 @@
     MINUTE_MS,
     HOUR_MS,
     DAY_MS,
+    DEFAULT_WORKDAYS_PER_WEEK,
+    normalizeWorkdaysPerWeek,
+    getActiveWeekdayInfo,
+    computeActiveMsBetween,
     detectWindowSpec,
     parsePercentText,
     parseResetText,

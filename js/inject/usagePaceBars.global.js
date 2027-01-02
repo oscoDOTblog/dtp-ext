@@ -13,6 +13,7 @@
   globalThis.__DTP_USAGE_PACE_BARS__ = true;
 
   const STORAGE_KEY = "usagePaceBarsEnabled";
+  const WORKDAYS_STORAGE_KEY = "usagePaceWorkdaysPerWeek";
   const TICK_INTERVAL_MS = 30 * 1000;
   const MUTATION_DEBOUNCE_MS = 120;
   const SKIP_TAGS = new Set([
@@ -63,6 +64,7 @@
   }
 
   let enabled = true;
+  let workdaysPerWeek = math.DEFAULT_WORKDAYS_PER_WEEK;
   let observer = null;
   let resizeObserver = null;
   let tickTimer = null;
@@ -395,6 +397,7 @@
     const rows = [
       ["Used", usedValue],
       ["Elapsed", elapsedValue],
+      ...(m.scaleLabel ? [["Scale", m.scaleLabel]] : []),
       ["Pace", m.paceText],
       ["Projected", m.projectedText],
       ["Resets", resetValue],
@@ -578,6 +581,7 @@
       hasMinutes: anchor.parsed.hasMinutes,
       isRelative: anchor.parsed.isRelative,
       percentMode: parsedPercent.mode,
+      workdaysPerWeek,
     });
 
     record.windowTitle = titleText;
@@ -837,17 +841,33 @@
     activeTooltipRecord = null;
   }
 
-  // React immediately if the user toggles the setting while tabs are open
+  // React immediately if the user toggles the setting or workweek scale while tabs are open
   if (typeof chrome !== "undefined" && chrome.storage?.onChanged) {
     chrome.storage.onChanged.addListener((changes, areaName) => {
-      if (areaName !== "local" || !changes[STORAGE_KEY]) return;
-      const nextEnabled = changes[STORAGE_KEY].newValue !== false;
-      if (nextEnabled === enabled) return;
-      enabled = nextEnabled;
-      if (enabled) {
-        start();
-      } else {
-        stop();
+      if (areaName !== "local") return;
+
+      if (changes[WORKDAYS_STORAGE_KEY]) {
+        const nextWorkdays = math.normalizeWorkdaysPerWeek(
+          changes[WORKDAYS_STORAGE_KEY].newValue
+        );
+        if (nextWorkdays !== workdaysPerWeek) {
+          workdaysPerWeek = nextWorkdays;
+          if (enabled) {
+            scanAndEnhance();
+          }
+        }
+      }
+
+      if (changes[STORAGE_KEY]) {
+        const nextEnabled = changes[STORAGE_KEY].newValue !== false;
+        if (nextEnabled !== enabled) {
+          enabled = nextEnabled;
+          if (enabled) {
+            start();
+          } else {
+            stop();
+          }
+        }
       }
     });
   }
@@ -857,16 +877,30 @@
     scan: scanAndEnhance,
     stop,
     start,
+    setWorkdaysPerWeek: (days) => {
+      workdaysPerWeek = math.normalizeWorkdaysPerWeek(days);
+      if (enabled) scanAndEnhance();
+    },
+    getWorkdaysPerWeek: () => workdaysPerWeek,
     getRecordCount: () => recordsByRow.size,
   };
 
   if (typeof chrome !== "undefined" && chrome.storage?.local) {
-    chrome.storage.local.get({ [STORAGE_KEY]: true }, (items) => {
-      enabled = items[STORAGE_KEY] !== false;
-      if (enabled) {
-        start();
+    chrome.storage.local.get(
+      {
+        [STORAGE_KEY]: true,
+        [WORKDAYS_STORAGE_KEY]: math.DEFAULT_WORKDAYS_PER_WEEK,
+      },
+      (items) => {
+        enabled = items[STORAGE_KEY] !== false;
+        workdaysPerWeek = math.normalizeWorkdaysPerWeek(
+          items[WORKDAYS_STORAGE_KEY]
+        );
+        if (enabled) {
+          start();
+        }
       }
-    });
+    );
   } else {
     start();
   }
