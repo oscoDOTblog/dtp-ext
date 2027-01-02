@@ -15,6 +15,7 @@ import { mountFormInjectSettingsPanel } from "./formInjectSettingsPanel.js";
 import { mountEmojiAutocompleteSettingsPanel } from "./emojiAutocompleteSettingsPanel.js";
 import { mountCopySectionSettingsPanel } from "./copySectionSettingsPanel.js";
 import { createYoutubeWatchPlaylistSettingsPanel } from "./youtubeWatchPlaylistSettingsPanel.js";
+import { mountUsagePaceBarsSettingsPanel } from "./usagePaceBarsSettingsPanel.js";
 import { initNewtabSettings } from "./newtabSettings.js";
 
 const backgroundLayer = document.getElementById("backgroundLayer");
@@ -417,6 +418,15 @@ async function init() {
             setStatus,
           }));
         },
+      },
+      {
+        id: "usage-pace-bars",
+        label: "Usage Pace Bars",
+        description: "Claude-style pace markers for ChatGPT & OpenCode Go",
+        mount: (container) =>
+          mountUsagePaceBarsSettingsPanel(container, {
+            setStatus,
+          }),
       },
       {
         id: "wallpapers",
