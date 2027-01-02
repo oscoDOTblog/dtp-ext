@@ -214,7 +214,7 @@ Each tool exports a `mount*Tool(container, { showToast, hideToast })` function; 
 | `chrome.storage.local` | `twitchEmotesEnabled` | `boolean` (default off) — 7TV chat renderer + picker |
 | `chrome.storage.local` | `twitchVideoBreakPlayEnabled` | `boolean` (default on) — YouTube overlay over blank ad breaks |
 | `chrome.storage.local` | `twitchVideoCatalogState` | `{ catalog: { channelUrl, refreshedAt, entries: [{ id, durationSeconds }] }, refresh, error }` — video IDs/durations only |
-| `chrome.storage.local` | `videodlCookieSettings` | `{ videodlCookieApiUrl, videodlCookieAutoSync, videodlCookieIntervalMinutes }` |
+| `chrome.storage.local` | `videodlCookieSettings` | `{ videodlCookieApiUrl, videodlPassword, videodlCookieAutoSync, videodlCookieIntervalMinutes }` — the site password is sent to VideoDL with HTTP Basic |
 | `chrome.storage.local` | `videodlCookieSyncState` | `{ lastSyncedAt, cookieCount, lastError, signedIn }` — no cookie values |
 
 Upload rules: JPEG/PNG/WebP, max 5 MB per file, max 50 images. `syncWallpaperOrderWithDatabase()` reconciles the order array with IndexedDB on load.

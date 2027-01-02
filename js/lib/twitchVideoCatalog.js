@@ -1,5 +1,5 @@
 import { getVideodlCookieSettings } from "./videodlCookieSettings.js";
-import { assertVideodlApiUrl } from "./videodlCookieSync.js";
+import { assertVideodlApiUrl, videodlAuthHeaders } from "./videodlCookieSync.js";
 
 export const TWITCH_VIDEO_CATALOG_KEY = "twitchVideoCatalogState";
 export const TWITCH_VIDEO_CATALOG_ALARM = "dtp-twitch-video-catalog-refresh";
@@ -58,9 +58,11 @@ async function saveState(state) {
   return state;
 }
 
-async function requestVideoDL(origin, path, options) {
+async function requestVideoDL(origin, path, { headers, ...options } = {}) {
+  const { videodlPassword } = await getVideodlCookieSettings();
   const response = await fetch(`${origin}${path}`, {
     ...options,
+    headers: { ...headers, ...videodlAuthHeaders(videodlPassword) },
     cache: "no-store",
     credentials: "omit",
     redirect: "error",
@@ -93,6 +95,9 @@ export function startTwitchVideoCatalogRefresh(channelUrl) {
       throw new Error(`Could not reach VideoDL at ${origin}. Start it and try again.`);
     });
 
+    if (response.status === 401) {
+      throw new Error("VideoDL needs its site password. Enter it in the VideoDL Cookies tool.");
+    }
     if (response.status === 404) {
       throw new Error("Update your VideoDL server to a version with catalog support.");
     }

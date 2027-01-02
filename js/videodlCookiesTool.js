@@ -147,7 +147,24 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   apiInput.setAttribute("aria-describedby", apiDescription.id);
   apiField.append(apiLabel, apiInput, apiDescription);
 
-  fields.append(autoSyncField, apiField);
+  const passwordField = createCossField();
+  const passwordLabel = createCossFieldLabel({
+    text: "Site password",
+    htmlFor: "videodl-password",
+  });
+  const passwordInput = document.createElement("input");
+  passwordInput.id = "videodl-password";
+  passwordInput.className = "tool-input";
+  passwordInput.type = "password";
+  passwordInput.autocomplete = "off";
+  const passwordDescription = createCossFieldDescription({
+    text: "The password you use to sign in to VideoDL. Leave empty if it has none. Saved in this browser.",
+    id: "videodl-password-help",
+  });
+  passwordInput.setAttribute("aria-describedby", passwordDescription.id);
+  passwordField.append(passwordLabel, passwordInput, passwordDescription);
+
+  fields.append(autoSyncField, apiField, passwordField);
 
   const actions = document.createElement("div");
   actions.className = "videodl-cookies-actions";
@@ -157,12 +174,12 @@ export function mountVideodlCookiesTool(container, { showToast }) {
     variant: "default",
     size: "sm",
   });
-  const saveUrlBtn = createCossButton({
-    text: "Save API URL",
+  const saveBtn = createCossButton({
+    text: "Save server",
     variant: "outline",
     size: "sm",
   });
-  actions.append(syncBtn, saveUrlBtn);
+  actions.append(syncBtn, saveBtn);
 
   panel.append(desc, statusCard, fields, actions);
   container.appendChild(panel);
@@ -173,9 +190,10 @@ export function mountVideodlCookiesTool(container, { showToast }) {
   function setBusy(nextBusy) {
     busy = nextBusy;
     syncBtn.disabled = busy;
-    saveUrlBtn.disabled = busy;
+    saveBtn.disabled = busy;
     refreshBtn.disabled = busy;
     apiInput.disabled = busy;
+    passwordInput.disabled = busy;
     setAutoSyncDisabled(busy);
   }
 
@@ -184,7 +202,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
     if (kind === "ready") {
       statusBadge.textContent = "VideoDL ready";
     } else if (kind === "down") {
-      statusBadge.textContent = "Not running";
+      statusBadge.textContent = "Not connected";
     } else {
       statusBadge.textContent = "Checking…";
     }
@@ -215,7 +233,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
     setReachable("unknown", `Checking ${apiUrl}…`);
     try {
       assertVideodlApiUrl(apiUrl);
-      const status = await probeVideodlCookies(apiUrl);
+      const status = await probeVideodlCookies(apiUrl, passwordInput.value);
       if (disposed) {
         return;
       }
@@ -236,11 +254,13 @@ export function mountVideodlCookiesTool(container, { showToast }) {
     }
   }
 
-  async function persistApiUrl() {
+  async function persistServer() {
     const apiUrl = assertVideodlApiUrl(apiInput.value.trim() || DEFAULT_API_URL);
     apiInput.value = apiUrl;
-    await saveVideodlCookieSettings({ videodlCookieApiUrl: apiUrl });
-    return apiUrl;
+    await saveVideodlCookieSettings({
+      videodlCookieApiUrl: apiUrl,
+      videodlPassword: passwordInput.value,
+    });
   }
 
   async function onAutoSyncChange(enabled) {
@@ -256,7 +276,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
           showToast("Cookie access is required for auto-sync.", true);
           return;
         }
-        await persistApiUrl();
+        await persistServer();
       }
       await saveVideodlCookieSettings({ videodlCookieAutoSync: enabled });
       await sendBackgroundMessage({
@@ -282,7 +302,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
         showToast("Cookie access was not granted.", true);
         return;
       }
-      await persistApiUrl();
+      await persistServer();
       const result = await sendBackgroundMessage({
         type: "dtp-videodl-cookies-sync",
       });
@@ -302,17 +322,17 @@ export function mountVideodlCookiesTool(container, { showToast }) {
     }
   });
 
-  saveUrlBtn.addEventListener("click", async () => {
+  saveBtn.addEventListener("click", async () => {
     if (busy) {
       return;
     }
     setBusy(true);
     try {
-      await persistApiUrl();
+      await persistServer();
       showToast("Saved");
       await refreshStatus();
     } catch (error) {
-      showToast(error?.message || "Could not save API URL.", true);
+      showToast(error?.message || "Could not save the server.", true);
     } finally {
       setBusy(false);
     }
@@ -327,6 +347,7 @@ export function mountVideodlCookiesTool(container, { showToast }) {
       return;
     }
     apiInput.value = settings.videodlCookieApiUrl;
+    passwordInput.value = settings.videodlPassword;
     setCossSwitchChecked(autoSyncControl, settings.videodlCookieAutoSync);
     await refreshStatus();
   });
