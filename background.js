@@ -24,6 +24,10 @@ import {
   syncYoutubeWatchPlaylistFromStorage,
   YOUTUBE_WATCH_PLAYLIST_KEY,
 } from "./js/lib/youtubeWatchPlaylistRegistration.js";
+import {
+  syncUsagePaceBarsFromStorage,
+  USAGE_PACE_BARS_KEY,
+} from "./js/lib/usagePaceBarsRegistration.js";
 import { downloadBandcampTrack, stageBandcampTrack, downloadBandcampZip } from "./js/lib/bandcampDownload.js";
 import {
   COPY_SECTION_CSS_FILE,
@@ -102,6 +106,7 @@ async function syncAllContentScriptsFromStorage() {
     syncCopySectionFromStorage(),
     syncBandcampStreamerFromStorage(),
     syncYoutubeWatchPlaylistFromStorage(),
+    syncUsagePaceBarsFromStorage(),
   ]);
 }
 
@@ -172,6 +177,12 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (changes[YOUTUBE_WATCH_PLAYLIST_KEY]) {
     syncYoutubeWatchPlaylistFromStorage().catch((err) => {
       console.error("YouTube playlist storage sync failed:", err);
+    });
+  }
+
+  if (changes[USAGE_PACE_BARS_KEY]) {
+    syncUsagePaceBarsFromStorage().catch((err) => {
+      console.error("Usage pace bars storage sync failed:", err);
     });
   }
 

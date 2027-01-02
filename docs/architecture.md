@@ -66,7 +66,8 @@ dtp-ext/
 │   ├── coss-switch.css     # Vanilla coss Switch (preference toggles)
 │   ├── coss-toggle-group.css # Vanilla coss ToggleGroup (segmented + 2x2 grid)
 │   ├── emojiAutocomplete.css # In-page :query emoji picker overlay
-│   └── copySection.css     # In-page copied-region outline + toast
+│   ├── copySection.css     # In-page copied-region outline + toast
+│   └── usagePaceBars.css   # Claude-style usage pace bars, Now marker, and tooltip
 ├── js/
 │   ├── lib/
 │   │   ├── config.js                 # VIDEO_DL_API_URL (sway-sls Lambda)
@@ -98,7 +99,8 @@ dtp-ext/
 │   │   ├── copySectionClient.js      # activeTab + scripting bridge for the popup tool
 │   │   ├── applyCopilotSettings.js   # CDP URL + relaunch script path (chrome.storage.local)
 │   │   ├── videodlCookieSettings.js  # VideoDL loopback URL + auto-sync prefs
-│   │   └── videodlCookieSync.js      # Netscape convert + loopback cookie upload
+│   │   ├── videodlCookieSync.js      # Netscape convert + loopback cookie upload
+│   │   └── usagePaceBarsRegistration.js # Dynamic ISOLATED-world ChatGPT/OpenCode Go usage pace script
 │   ├── inject/
 │   │   ├── formInjectEngine.global.js # In-page scan/fill engine (injected via scripting)
 │   │   ├── twitchAdBlockEngine.global.js # Vendored vaft engine (Twitch ad blocking)
@@ -109,7 +111,9 @@ dtp-ext/
 │   │   ├── bandcampLoader.global.js # ISOLATED loader: reads prefs, injects MAIN-world bandcamp/init.js
 │   │   ├── bandcamp/               # Vendored bandcamp-streamer page-world modules + CSS (incl. dtp-ext-only modules/artist.js)
 │   │   ├── emojiAutocompleteEngine.global.js # In-page :query emoji autocomplete
-│   │   └── copySectionEngine.global.js # In-page region detection + Markdown serializer
+│   │   ├── copySectionEngine.global.js # In-page region detection + Markdown serializer
+│   │   ├── usagePaceMath.global.js   # Pure window/reset/percent parsing and pace math
+│   │   └── usagePaceBars.global.js   # In-page Claude-style pace bars for ChatGPT & OpenCode Go
 │   ├── formInject.js        # Form Inject popup tool
 │   ├── twitchAdBlock.js     # Twitch Ad Block popup tool (blocker, 7TV, ad-break video, catalog)
 │   ├── twitchVideoCatalogPanel.js # Video catalog refresh form mounted inside the Twitch panel
@@ -120,6 +124,7 @@ dtp-ext/
 │   ├── videodlCookiesTool.js # Push YouTube cookies to VideoDL (loopback or https)
 │   ├── emojiAutocompleteSettingsPanel.js # Settings toggle UI for emoji autocomplete
 │   ├── copySectionSettingsPanel.js # Settings toggle + format UI for Copy Section
+│   ├── usagePaceBarsSettingsPanel.js # Settings toggle UI for ChatGPT & OpenCode Go usage pace bars
 │   ├── storage.js           # IndexedDB wallpaper blobs
 │   ├── wallpapers.js        # CRUD, validation, mode + order in chrome.storage
 │   ├── appSettings.js       # App name + custom greetings in chrome.storage
@@ -216,6 +221,7 @@ Each tool exports a `mount*Tool(container, { showToast, hideToast })` function; 
 | `chrome.storage.local` | `twitchVideoCatalogState` | `{ catalog: { channelUrl, refreshedAt, entries: [{ id, durationSeconds }] }, refresh, error }` — video IDs/durations only |
 | `chrome.storage.local` | `videodlCookieSettings` | `{ videodlCookieApiUrl, videodlPassword, videodlCookieAutoSync, videodlCookieIntervalMinutes }` — the site password is sent to VideoDL with HTTP Basic |
 | `chrome.storage.local` | `videodlCookieSyncState` | `{ lastSyncedAt, cookieCount, lastError, signedIn }` — no cookie values |
+| `chrome.storage.local` | `usagePaceBarsEnabled` | `boolean` (default on) — Claude-style usage pace bars on ChatGPT & OpenCode Go |
 
 Upload rules: JPEG/PNG/WebP, max 5 MB per file, max 50 images. `syncWallpaperOrderWithDatabase()` reconciles the order array with IndexedDB on load.
 
@@ -282,6 +288,8 @@ The button appears only in the top frame, and only when both `copySectionEnabled
 Clipboard writes take the reliable path per caller: the popup receives the extracted text and calls `navigator.clipboard.writeText()` itself, where the button click supplies user activation. The context-menu path must write from the page, so it tries `navigator.clipboard.writeText()` and falls back to a hidden-textarea `document.execCommand("copy")`.
 
 **Emoji Autocomplete** uses the same dynamic registration pattern. When `emojiAutocompleteEnabled` is not `false` (default on), registers `js/emojiData.global.js` + `js/inject/emojiAutocompleteEngine.global.js` with `css/emojiAutocomplete.css` in the **ISOLATED** world at `document_idle` on top-frame `http`/`https` pages. v1 watches native `input`/`textarea` only (not `contenteditable`). Users must refresh open tabs after toggling.
+
+**Usage Pace Bars** uses the same dynamic registration pattern (`js/lib/usagePaceBarsRegistration.js`). When `usagePaceBarsEnabled` is not `false` (default on), registers `js/inject/usagePaceMath.global.js` + `js/inject/usagePaceBars.global.js` with `css/usagePaceBars.css` in the **ISOLATED** world at `document_idle` on `https://chatgpt.com/*`, `https://opencode.ai/*`, and `https://*.opencode.ai/*`. It detects usage-limit rows dynamically via semantic text + progress-bar heuristics (never mutating React/SolidJS text nodes directly), renders a Claude-style bar with a vertical `Now` marker, centered `Now: …` elapsed label, pace-aware bar/percentage colors, exact reset clock time via `::after`, ChatGPT `% left` → `% used` flip via `::before`, and a portal hover tooltip. Toggling the setting in popup or new-tab Settings takes effect immediately in open tabs via `chrome.storage.onChanged`.
 
 **Apply Copilot** is a popup-only helper for the CV Apply Copilot agent (`dtp-yui`). It probes `http://127.0.0.1:9222/json/version` (or a saved CDP URL), shows Ready / Not listening, and copies a Terminal command to run `relaunch-chrome-cdp.sh` so the user’s **daily Chrome profile** restarts with `--remote-debugging-port`. The extension cannot enable remote debugging on an already-running Chrome process (no `nativeMessaging` / `chrome.debugger` in this pass). Settings (`applyCopilotCdpUrl`, script path) live under `applyCopilotSettings` in `chrome.storage.local`.
 

@@ -10,6 +10,7 @@ import { createFormInjectSettingsPanel } from "./formInjectSettingsPanel.js";
 import { createEmojiAutocompleteSettingsPanel } from "./emojiAutocompleteSettingsPanel.js";
 import { createCopySectionSettingsPanel } from "./copySectionSettingsPanel.js";
 import { createBandcampStreamerSettingsPanel } from "./bandcampStreamerSettingsPanel.js";
+import { createUsagePaceBarsSettingsPanel } from "./usagePaceBarsSettingsPanel.js";
 
 const GREETINGS_HELP_ID = "custom-greetings-help";
 
@@ -304,12 +305,22 @@ export function mountSettingsTool(container, { showToast }) {
     },
   });
 
+  const usagePaceBarsPanel = createUsagePaceBarsSettingsPanel({
+    ids: {
+      enabled: "settingsUsagePaceBarsEnabled",
+    },
+    setStatus: (message, isError = false) => {
+      showToast(message, isError);
+    },
+  });
+
   stack.append(
     brandingPanel,
     formInjectPanel,
     emojiAutocompletePanel,
     copySectionPanel,
-    bandcampStreamerPanel
+    bandcampStreamerPanel,
+    usagePaceBarsPanel
   );
   container.appendChild(stack);
 
@@ -319,6 +330,7 @@ export function mountSettingsTool(container, { showToast }) {
     emojiAutocompletePanel.cleanup?.();
     copySectionPanel.cleanup?.();
     bandcampStreamerPanel.cleanup?.();
+    usagePaceBarsPanel.cleanup?.();
   };
 }
 
